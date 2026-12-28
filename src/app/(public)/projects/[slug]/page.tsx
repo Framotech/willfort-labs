@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import connectDB from '@/lib/db';
+import { sanitizeExternalHref } from '@/lib/schemas';
 import Project from '@/models/Project';
 
 interface ProjectView {
@@ -35,6 +36,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   if (!project) notFound();
 
+  const safeLiveLink = sanitizeExternalHref(project.liveLink);
+  const safeGithubLink = sanitizeExternalHref(project.githubLink);
+
   return (
     <section
       className="section-pad"
@@ -52,13 +56,13 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <h1>{project.name}</h1>
           <p>{project.description}</p>
           <nav>
-            {project.liveLink && (
-              <a href={project.liveLink} target="_blank" rel="noreferrer">
+            {safeLiveLink && (
+              <a href={safeLiveLink} target="_blank" rel="noopener noreferrer">
                 Open Live →
               </a>
             )}
-            {project.githubLink && (
-              <a href={project.githubLink} target="_blank" rel="noreferrer">
+            {safeGithubLink && (
+              <a href={safeGithubLink} target="_blank" rel="noopener noreferrer">
                 GitHub →
               </a>
             )}

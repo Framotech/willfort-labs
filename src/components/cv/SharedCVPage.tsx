@@ -1,17 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
 
-type CVState = {
-  template?: string;
-  bio?: string;
-  experience?: string;
-  education?: string;
-  skills?: string;
-  projects?: string;
-  certifications?: string;
-  achievements?: string;
-};
+const ALLOWED_CV_TEMPLATES = ['saas', 'minimal', 'executive', 'technical'] as const;
+type CvTemplate = (typeof ALLOWED_CV_TEMPLATES)[number];
+
+const sharedCvSchema = z.object({
+  template: z.enum(ALLOWED_CV_TEMPLATES).optional(),
+  bio: z.string().max(3000).optional(),
+  experience: z.string().max(8000).optional(),
+  education: z.string().max(4000).optional(),
+  skills: z.string().max(4000).optional(),
+  projects: z.string().max(6000).optional(),
+  certifications: z.string().max(4000).optional(),
+  achievements: z.string().max(4000).optional(),
+});
+
+type CVState = z.infer<typeof sharedCvSchema>;
 
 const fallback: CVState = {
   template: 'saas',
@@ -41,19 +47,25 @@ export default function SharedCVPage() {
 
   useEffect(() => {
     const data = new URLSearchParams(window.location.search).get('data');
-    if (!data) return;
+    if (!data || data.length > 16384) return;
     try {
+      const parsedRaw: unknown = JSON.parse(decodeURIComponent(window.atob(data)));
+      const validated = sharedCvSchema.safeParse(parsedRaw);
       window.setTimeout(() => {
-        setCv({ ...fallback, ...JSON.parse(decodeURIComponent(window.atob(data))) });
+        setCv(validated.success ? { ...fallback, ...validated.data } : fallback);
       }, 0);
     } catch {
       window.setTimeout(() => setCv(fallback), 0);
     }
   }, []);
 
+  const template: CvTemplate = ALLOWED_CV_TEMPLATES.includes(cv.template as CvTemplate)
+    ? (cv.template as CvTemplate)
+    : 'saas';
+
   return (
     <section className="section-pad shared-cv-page">
-      <article className={`cv-preview cv-preview--${cv.template || 'saas'}`}>
+      <article className={`cv-preview cv-preview--${template}`}>
         <div className="cv-preview__mast">
           <div>
             <span>Generated CV</span>

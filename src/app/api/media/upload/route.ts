@@ -1,15 +1,13 @@
-import { auth } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
-import { storeCloudMedia } from '@/lib/media/storage';
+import { apiError, requireApiRole } from '@/lib/api-guard';
+import { MediaValidationError, storeCloudMedia } from '@/lib/media/storage';
+import { CONTENT_STAFF_ROLES } from '@/lib/rbac';
 
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
-  const { userId } = await auth();
-
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const authCheck = await requireApiRole(CONTENT_STAFF_ROLES);
+  if (!authCheck.ok) return authCheck.response;
 
   try {
     const formData = await req.formData();
@@ -23,7 +21,9 @@ export async function POST(req: NextRequest) {
     const media = await storeCloudMedia(file, namespace);
     return NextResponse.json(media, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Upload failed';
-    return NextResponse.json({ error: message }, { status: 400 });
+    if (error instanceof MediaValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    return apiError('Media upload failed', 500, '/api/media/upload', error);
   }
 }

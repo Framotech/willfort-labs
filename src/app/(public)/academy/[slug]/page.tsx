@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/shared/VideoPlayer';
 import connectDB from '@/lib/db';
+import { sanitizeExternalHref } from '@/lib/schemas';
 import Course from '@/models/Course';
 
 interface CourseView {
@@ -39,6 +40,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
 
   if (!course) notFound();
 
+  const safeEnrollLink = sanitizeExternalHref(course.link);
   const priceLabel = course.price === 0 ? 'Free' : `$${course.price}`;
   const enrollmentLabel =
     course.enrollmentStatus === 'waitlist'
@@ -168,8 +170,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
           <Meta label="Duration" value={course.duration || 'Self-paced'} />
           <Meta label="Level" value={course.level || 'Beginner'} />
           <Meta label="Enrollment" value={course.enrollmentStatus || 'open'} />
-          {course.link && course.enrollmentStatus !== 'closed' ? (
-            <a href={course.link} target="_blank" rel="noreferrer" style={ctaStyle}>
+          {safeEnrollLink && course.enrollmentStatus !== 'closed' ? (
+            <a href={safeEnrollLink} target="_blank" rel="noopener noreferrer" style={ctaStyle}>
               {enrollmentLabel}
             </a>
           ) : (
