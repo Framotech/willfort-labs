@@ -211,7 +211,7 @@ export default function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[calc(100svh-72px)] w-full items-center overflow-hidden bg-[#F8FAFC]"
+      className="relative flex min-h-[calc(100svh-72px)] w-full items-center overflow-hidden bg-[var(--bg-canvas)]"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.075)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.075)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)] [-webkit-mask-image:radial-gradient(ellipse_78%_64%_at_50%_26%,#000_25%,transparent_86%)]" />
@@ -236,7 +236,7 @@ export default function HeroSection() {
             </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-[1.6] font-normal text-slate-600 sm:mt-6 sm:text-lg lg:text-[19px]">
+          <p className="mt-5 max-w-xl text-base leading-[1.6] font-normal text-[var(--ink-secondary)] sm:mt-6 sm:text-lg lg:text-[19px]">
             {HERO_CONTENT.subtitle}
           </p>
 

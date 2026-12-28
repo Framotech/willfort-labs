@@ -361,7 +361,7 @@ export default function DeepMindsSection() {
       category: post.category || 'Research',
       readMinutes: resolveReadMinutes(post),
       excerpt: post.excerpt?.trim() || stripMarkdown(post.body || ''),
-      href: `/blog/${post.slug || post._id}`,
+      href: `/research/${post.slug || post._id}`,
       image: post.coverImage,
       palette: index === 0 ? 'cobalt' : PALETTE_ORDER[(index - 1) % PALETTE_ORDER.length],
     }));
@@ -371,9 +371,12 @@ export default function DeepMindsSection() {
   const secondaryArticles = articles.slice(1, 7);
 
   return (
-    <section ref={sectionRef} className="border-t border-slate-200/70 bg-white/75 py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-6 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-6 sm:gap-4">
           <h2 className="text-xl font-bold tracking-[-0.025em] text-[var(--accent)] sm:text-2xl">
             {DEEPMINDS_SECTION_META.heading}
           </h2>
@@ -381,7 +384,7 @@ export default function DeepMindsSection() {
           <Link
             href={DEEPMINDS_SECTION_META.action.href}
             prefetch
-            className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-slate-200/90 bg-white px-4 py-2 text-sm font-medium text-slate-700 no-underline transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-0 sm:px-5 sm:py-2.5"
+            className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-0 sm:px-5 sm:py-2.5"
           >
             <span>{DEEPMINDS_SECTION_META.action.label}</span>
             <ArrowRight
@@ -424,12 +427,12 @@ export default function DeepMindsSection() {
                       <span>{leadArticle.readMinutes} min read</span>
                     </div>
 
-                    <h3 className="mt-3 font-sans text-2xl font-semibold leading-[1.22] tracking-[-0.025em] text-slate-900 transition-colors group-hover:text-[var(--accent)] sm:text-[28px]">
+                    <h3 className="mt-3 font-sans text-2xl font-semibold leading-[1.22] tracking-[-0.025em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent)] sm:text-[28px]">
                       {leadArticle.title}
                     </h3>
 
                     {leadArticle.excerpt && (
-                      <p className="mt-2.5 line-clamp-2 max-w-xl font-sans text-[15px] font-normal leading-[1.65] text-slate-600">
+                      <p className="mt-2.5 line-clamp-2 max-w-xl font-sans text-[15px] font-normal leading-[1.65] text-[var(--ink-secondary)]">
                         {leadArticle.excerpt}
                       </p>
                     )}
@@ -472,7 +475,7 @@ export default function DeepMindsSection() {
                           return (
                             <div
                               key={`${copyIndex}-${article.id}`}
-                              className="border-b border-slate-200/80 py-5"
+                              className="border-b border-[var(--border-subtle)] py-5"
                             >
                               <Link
                                 href={article.href}
@@ -488,7 +491,7 @@ export default function DeepMindsSection() {
 
                                 <div className="min-w-0 flex-1 font-sans antialiased">
                                   <div className="flex items-start justify-between gap-2">
-                                    <h3 className="font-sans text-[16px] font-semibold leading-snug tracking-[-0.015em] text-slate-900 transition-colors group-hover:text-[var(--accent)]">
+                                    <h3 className="font-sans text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent)]">
                                       {article.title}
                                     </h3>
                                     <ArrowRight
@@ -498,12 +501,12 @@ export default function DeepMindsSection() {
                                     />
                                   </div>
 
-                                  <p className="mt-1 text-xs font-medium text-slate-400">
+                                  <p className="mt-1 text-xs font-medium text-[var(--ink-muted)]">
                                     {article.category} · {article.readMinutes} min read
                                   </p>
 
                                   {article.excerpt && (
-                                    <p className="mt-1.5 line-clamp-2 text-sm font-normal leading-[1.55] text-slate-600">
+                                    <p className="mt-1.5 line-clamp-2 text-sm font-normal leading-[1.55] text-[var(--ink-secondary)]">
                                       {article.excerpt}
                                     </p>
                                   )}

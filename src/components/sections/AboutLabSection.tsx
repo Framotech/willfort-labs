@@ -27,7 +27,7 @@ export default function AboutLabSection() {
         id="studio"
         ref={containerRef}
         aria-label="Willfort Labs Studio Film"
-        className="relative min-h-[115vh] scroll-mt-20 bg-[#F8FAFC] lg:min-h-[150vh]"
+        className="relative min-h-[115vh] scroll-mt-20 bg-[var(--bg-canvas)] lg:min-h-[150vh]"
       >
         <div
           ref={stageRef}

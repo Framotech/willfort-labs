@@ -299,7 +299,7 @@ export default function ExploreSection() {
         project.description ||
         'Thoughtful software crafted to support clearer, faster real-world decisions.',
       ctaLabel: `Explore ${project.name}`,
-      href: `/projects/${project.slug || project._id}`,
+      href: `/solutions/${project.slug || project._id}`,
       palette: PALETTE_ORDER[index % PALETTE_ORDER.length],
       image: project.image,
     }));
@@ -351,7 +351,7 @@ export default function ExploreSection() {
   }, [loading, slideCount, isPaused, safeActiveIndex, goToSlide]);
 
   return (
-    <section className="overflow-x-clip border-t border-slate-200/80 bg-[#F8FAFC] py-16 sm:py-20 md:py-24">
+    <section className="overflow-x-clip border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16 sm:py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <p className="text-sm font-bold uppercase tracking-[0.16em] text-[var(--accent)] sm:text-[15px]">
@@ -361,7 +361,7 @@ export default function ExploreSection() {
           <Link
             href={EXPLORE_SECTION_META.action.href}
             prefetch
-            className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-slate-200/90 bg-white px-4 py-2 text-sm font-semibold text-slate-700 no-underline shadow-xs transition-all duration-200 hover:border-blue-300/90 hover:text-[var(--accent)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-0"
+            className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline shadow-xs transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-0"
           >
             <span>{EXPLORE_SECTION_META.action.label}</span>
             <ArrowRight
@@ -442,7 +442,7 @@ export default function ExploreSection() {
                       transition: DECK_TRANSITION,
                       pointerEvents: isActive ? 'auto' : 'none',
                     }}
-                    className="absolute inset-0 grid min-h-[380px] grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_22px_50px_-24px_rgba(15,23,42,0.16)] will-change-transform sm:min-h-[440px] sm:grid-cols-[1.08fr_0.92fr]"
+                    className="absolute inset-0 grid min-h-[380px] grid-cols-1 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[0_22px_50px_-24px_rgba(15,23,42,0.2)] will-change-transform sm:min-h-[440px] sm:grid-cols-[1.08fr_0.92fr]"
                   >
                     <div className="flex flex-col justify-between p-6 sm:p-12 lg:p-14">
                       <div>
@@ -452,11 +452,11 @@ export default function ExploreSection() {
                           {slide.badge}
                         </span>
 
-                        <h3 className="mt-5 text-2xl font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-3xl lg:text-[34px]">
+                        <h3 className="mt-5 text-2xl font-bold leading-[1.14] tracking-[-0.025em] text-[var(--ink-primary)] sm:text-3xl lg:text-[34px]">
                           {slide.title}
                         </h3>
 
-                        <p className="mt-4 max-w-md text-base leading-[1.65] text-slate-600 sm:text-[17px]">
+                        <p className="mt-4 max-w-md text-base leading-[1.65] text-[var(--ink-secondary)] sm:text-[17px]">
                           {slide.description}
                         </p>
                       </div>
