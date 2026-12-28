@@ -5,6 +5,7 @@ export interface ILead extends Document {
   email: string;
   subject: string;
   message: string;
+  source?: string;
   status: 'new' | 'read' | 'replied' | 'archived';
 }
 
@@ -14,11 +15,11 @@ const LeadSchema = new Schema<ILead>(
     email: { type: String, required: true, trim: true },
     subject: { type: String, default: '' },
     message: { type: String, required: true },
+    source: { type: String, default: 'website', trim: true },
     status: { type: String, enum: ['new', 'read', 'replied', 'archived'], default: 'new' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
-
 
 const Lead = mongoose.models.Lead || mongoose.model<ILead>('Lead', LeadSchema);
 export default Lead;

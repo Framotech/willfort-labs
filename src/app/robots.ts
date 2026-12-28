@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next';
+import { getPublicAppUrl } from '@/lib/env';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getPublicAppUrl();
+
   return {
     rules: [
       {
@@ -9,5 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/', '/sign-in', '/api/'],
       },
     ],
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

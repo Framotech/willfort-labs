@@ -1,16 +1,16 @@
 # Environment Configuration
 
-This repository must adapt to the existing deployment environment. Do not modify, rename, regenerate, or commit real `.env` files.
+This repository must adapt to the existing deployment environment. Do not read, modify, rename, regenerate, or commit real `.env*` files.
 
-Use `.env.example` as the public template for required variables. Real values belong in local `.env*` files, GitHub repository secrets, Vercel environment variables, or another approved secret manager.
+Use `.env.example` as the public template for required variables, kept strictly synchronized with runtime validation in `src/lib/env.ts`. Real values belong in local `.env*` files, GitHub repository secrets, Vercel environment variables, or another approved secret manager.
 
 ## Current Integrations
 
-- `MONGODB_URI`: used by `src/lib/db.ts` for MongoDB-backed CMS and API routes.
-- Clerk variables: used by `@clerk/nextjs` provider and middleware for admin authentication.
-- `RESEND_API_KEY`: reserved for email flows such as contact notifications.
-- `NEXT_PUBLIC_APP_URL`: used by deployment and future absolute URL generation.
-- Cloudinary variables: used by the protected upload endpoint for persistent production media.
+- `MONGODB_URI`: MongoDB connection string used by `src/lib/db.ts` for CMS, Academy, and DevOS Pro collections.
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` & `CLERK_SECRET_KEY`: Clerk authentication for `/admin` and future `/academy/portal`.
+- `ADMIN_USER_ID`: Founder admin Clerk user ID used by `src/lib/auth.ts` (and founder fallback for RBAC).
+- `NEXT_PUBLIC_APP_URL`: Canonical public origin (e.g., `https://willfortlabs.com`) used for `robots.ts`, `sitemap.ts`, and metadata.
+- `CLOUDINARY_*`: Cloud media upload configuration used by `POST /api/media/upload` and `src/lib/media/storage.ts`.
 
 ## Cloud Media Uploads
 
@@ -31,7 +31,7 @@ Required Cloudinary configuration:
 - `MONGODB_URI`
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
 - `CLERK_SECRET_KEY`
-- `RESEND_API_KEY`
+- `ADMIN_USER_ID`
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
