@@ -1,16 +1,17 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import HeroSection from '@/components/sections/HeroSection';
-import FocusSection from '@/components/sections/FocusSection';
-import ExploreSection from '@/components/sections/ExploreSection';
-import DeepMindsSection from '@/components/sections/DeepMindsSection';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import AboutLabSection from '@/components/sections/AboutLabSection';
+import DeepMindsSection from '@/components/sections/DeepMindsSection';
+import ExploreSection from '@/components/sections/ExploreSection';
+import FocusSection from '@/components/sections/FocusSection';
+import HeroSection from '@/components/sections/HeroSection';
 import {
   COLLABORATE_CTA,
   ECOSYSTEM_META,
   ECOSYSTEM_PARTNERS,
   type EcosystemPartner,
 } from '@/data/landing';
+import { ACADEMY_TRACKS } from '@/lib/domain-constants';
 
 function DomainSymbol({ icon }: { icon: EcosystemPartner['icon'] }) {
   switch (icon) {
@@ -96,9 +97,9 @@ export default function Home() {
 
       <section
         aria-label="Ecosystem and domains"
-        className="border-t border-slate-200/70 bg-white/75"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
       >
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
           <h2 className="text-center font-sans text-sm font-bold uppercase tracking-[0.16em] text-[var(--accent)] sm:text-[15px]">
             {ECOSYSTEM_META.heading}
           </h2>
@@ -107,16 +108,16 @@ export default function Home() {
             {ECOSYSTEM_PARTNERS.map((partner) => (
               <div
                 key={partner.id}
-                className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-slate-300/90 hover:shadow-[0_12px_28px_-16px_rgba(15,23,42,0.12)]"
+                className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-5 py-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-700 ring-1 ring-slate-200/80 transition-colors duration-200 group-hover:bg-blue-50/70 group-hover:text-[var(--accent)] group-hover:ring-blue-200/70">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--ink-secondary)] ring-1 ring-[var(--border-subtle)] transition-colors duration-200 group-hover:bg-[var(--accent-tint)] group-hover:text-[var(--accent)]">
                   <DomainSymbol icon={partner.icon} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold tracking-[-0.015em] text-slate-900">
+                  <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
                     {partner.label}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">{partner.detail}</p>
+                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{partner.detail}</p>
                 </div>
               </div>
             ))}
@@ -124,8 +125,60 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-white/75">
-        <div className="mx-auto max-w-7xl px-4 pt-0 pb-16 sm:px-6 sm:pb-20">
+      <section
+        aria-label="Willfort Academy Tracks"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                <span>Willfort Academy</span>
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                Six Structured Engineering &amp; Enterprise Tracks
+              </h2>
+            </div>
+            <Link
+              href="/academy"
+              className="group inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <span>Explore Academy</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {ACADEMY_TRACKS.map((track, idx) => (
+              <Link
+                key={track}
+                href={`/academy?track=${encodeURIComponent(track)}`}
+                className="group flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/60"
+              >
+                <div className="flex items-center gap-3.5">
+                  <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-[15px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
+                    {track}
+                  </span>
+                </div>
+                <ArrowRight
+                  className="h-4 w-4 text-[var(--ink-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[var(--bg-elevated)]">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 sm:pb-20">
           <div className="relative flex flex-col gap-7 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-7 text-white shadow-[0_24px_60px_-28px_rgba(15,23,42,0.45)] sm:gap-8 sm:p-14 lg:flex-row lg:items-center lg:justify-between lg:p-16">
             <div
               aria-hidden="true"

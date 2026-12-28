@@ -16,6 +16,8 @@ const STATIC_PUBLIC_PATHS = [
   { path: '/solutions', priority: 0.9, changeFrequency: 'weekly' as const },
   { path: '/research', priority: 0.9, changeFrequency: 'weekly' as const },
   { path: '/academy', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/partnerships', priority: 0.85, changeFrequency: 'monthly' as const },
+  { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/studio', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/community', priority: 0.7, changeFrequency: 'monthly' as const },
   { path: '/contact', priority: 0.8, changeFrequency: 'monthly' as const },

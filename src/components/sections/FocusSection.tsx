@@ -367,7 +367,7 @@ export default function FocusSection() {
     <section
       id="focus"
       ref={sectionRef}
-      className="scroll-mt-20 border-t border-slate-200/80 bg-[#F8FAFC] py-16 sm:py-20 md:py-28"
+      className="scroll-mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16 sm:py-20 md:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div>
@@ -377,7 +377,7 @@ export default function FocusSection() {
           <h2 className="mt-3 max-w-3xl text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[var(--text)] sm:text-4xl lg:text-[42px]">
             {FOCUS_SECTION_META.headline}
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-[1.6] text-slate-600 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-[1.6] text-[var(--ink-secondary)] sm:text-lg">
             {FOCUS_SECTION_META.subheadline}
           </p>
         </div>
@@ -398,10 +398,10 @@ export default function FocusSection() {
                   href={portal.href}
                   onPointerDown={() => triggerClickFlash(index)}
                   onClick={() => triggerClickFlash(index)}
-                  className={`group relative flex min-h-[360px] flex-1 cursor-pointer select-none flex-col justify-between overflow-hidden rounded-3xl border bg-white no-underline transition-all duration-300 ease-out hover:-translate-y-1.5 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-400/55 focus-visible:outline-none active:scale-[0.985] active:border-blue-500 active:ring-4 active:ring-blue-400/55 active:shadow-[0_0_32px_rgba(37,99,235,0.5)] active:duration-75 sm:min-h-[420px] ${
+                  className={`group relative flex min-h-[360px] flex-1 cursor-pointer select-none flex-col justify-between overflow-hidden rounded-3xl border bg-[var(--bg-elevated)] no-underline transition-all duration-300 ease-out hover:-translate-y-1.5 focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-400/55 focus-visible:outline-none active:scale-[0.985] active:border-blue-500 active:ring-4 active:ring-blue-400/55 active:shadow-[0_0_32px_rgba(37,99,235,0.5)] active:duration-75 sm:min-h-[420px] ${
                     isFlashing
                       ? 'border-blue-500 ring-4 ring-sky-400/70 shadow-[0_0_36px_rgba(56,189,248,0.6)] duration-75'
-                      : 'border-slate-200/90 hover:border-blue-300/90 hover:shadow-[0_20px_44px_-16px_rgba(15,23,42,0.12)]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--accent)]/70 hover:shadow-[0_20px_44px_-16px_rgba(15,23,42,0.16)]'
                   }`}
                 >
                   <span
@@ -420,15 +420,15 @@ export default function FocusSection() {
 
                   <div className="flex flex-1 flex-col justify-between p-8 pt-6">
                     <div>
-                      <h3 className="text-xl font-bold tracking-[-0.02em] text-slate-900">
+                      <h3 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
                         {portal.title}
                       </h3>
-                      <p className="mt-2.5 text-[15px] leading-[1.6] text-slate-600">
+                      <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--ink-secondary)]">
                         {portal.description}
                       </p>
                     </div>
 
-                    <p className="mt-6 text-xs font-medium tracking-wide text-slate-400">
+                    <p className="mt-6 text-xs font-medium tracking-wide text-[var(--ink-muted)]">
                       {portal.kicker}
                     </p>
                   </div>
