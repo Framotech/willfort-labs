@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
+import { apiError } from '@/lib/api-guard';
 import connectDB from '@/lib/db';
-import Project from '@/models/Project';
-import Video from '@/models/Video';
 import Course from '@/models/Course';
-import Post from '@/models/Post';
-import Testimonial from '@/models/Testimonial';
-import Skill from '@/models/Skill';
 import Experience from '@/models/Experience';
+import Post from '@/models/Post';
+import Project from '@/models/Project';
 import SiteConfig from '@/models/SiteConfig';
+import Skill from '@/models/Skill';
+import Testimonial from '@/models/Testimonial';
+import Video from '@/models/Video';
 
 export async function GET() {
   try {
@@ -15,14 +16,14 @@ export async function GET() {
 
     const [projects, videos, courses, posts, testimonials, skills, experience, config] =
       await Promise.all([
-        Project.find({ published: true }).sort({ order: 1 }),
-        Video.find({ published: true }).sort({ createdAt: -1 }),
-        Course.find({ published: true }).sort({ createdAt: -1 }),
-        Post.find({ published: true }).sort({ createdAt: -1 }),
-        Testimonial.find({ approved: true }).sort({ order: 1 }),
-        Skill.find().sort({ order: 1 }),
-        Experience.find().sort({ order: 1 }),
-        SiteConfig.findOne(),
+        Project.find({ published: true }).sort({ order: 1 }).lean(),
+        Video.find({ published: true }).sort({ createdAt: -1 }).lean(),
+        Course.find({ published: true }).sort({ createdAt: -1 }).lean(),
+        Post.find({ published: true }).sort({ createdAt: -1 }).lean(),
+        Testimonial.find({ approved: true }).sort({ order: 1 }).lean(),
+        Skill.find().sort({ order: 1 }).lean(),
+        Experience.find().sort({ order: 1 }).lean(),
+        SiteConfig.findOne().lean(),
       ]);
 
     return NextResponse.json({
@@ -36,10 +37,6 @@ export async function GET() {
       config,
     });
   } catch (error) {
-    console.error('LAB ERROR:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch lab data', details: String(error) },
-      { status: 500 },
-    );
+    return apiError('Failed to fetch lab data', 500, '/api/lab', error);
   }
 }

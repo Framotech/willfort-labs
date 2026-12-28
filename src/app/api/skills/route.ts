@@ -1,34 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiError, parseJsonBody, requireApiRole } from '@/lib/api-guard';
 import connectDB from '@/lib/db';
+import { OPERATIONS_ROLES } from '@/lib/rbac';
+import { skillCreateSchema } from '@/lib/schemas';
 import Skill from '@/models/Skill';
-import { z } from 'zod';
-
-const skillSchema = z.object({
-  name: z.string().min(1),
-  category: z.string().min(1),
-  level: z.number().min(1).max(5),
-  icon: z.string().optional(),
-  order: z.number().optional(),
-});
 
 export async function GET() {
   try {
     await connectDB();
-    const skills = await Skill.find().sort({ order: 1 });
+    const skills = await Skill.find().sort({ order: 1 }).lean();
     return NextResponse.json(skills);
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch skills' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to fetch skills', 500, '/api/skills', error);
   }
 }
 
 export async function POST(req: NextRequest) {
+  const authCheck = await requireApiRole(OPERATIONS_ROLES);
+  if (!authCheck.ok) return authCheck.response;
+
+  const parsed = await parseJsonBody(req, skillCreateSchema);
+  if (!parsed.ok) return parsed.response;
+
   try {
     await connectDB();
-    const body = await req.json();
-    const validated = skillSchema.parse(body);
-    const skill = await Skill.create(validated);
+    const skill = await Skill.create(parsed.data);
     return NextResponse.json(skill, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Failed to create skill' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to create skill', 500, '/api/skills', error);
   }
 }

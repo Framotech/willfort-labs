@@ -1,54 +1,69 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiError, parseJsonBody, requireApiRole, validateObjectId } from '@/lib/api-guard';
 import connectDB from '@/lib/db';
+import { CONTENT_STAFF_ROLES, isStaffUser } from '@/lib/rbac';
+import { courseUpdateSchema, slugify } from '@/lib/schemas';
 import Course from '@/models/Course';
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
-
-function normalizeCoursePayload(body: Record<string, unknown>) {
-  const title = String(body.title || '');
-  return {
-    ...body,
-    slug: String(body.slug || slugify(title)),
-  };
-}
-
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const invalidId = validateObjectId(id);
+  if (invalidId) return invalidId;
+
   try {
     await connectDB();
-    const { id } = await params;
-    const course = await Course.findById(id);
+    const filter = (await isStaffUser()) ? { _id: id } : { _id: id, published: true };
+    const course = await Course.findOne(filter).lean();
     if (!course) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json(course);
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch course' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to fetch course', 500, '/api/courses/[id]', error);
   }
 }
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authCheck = await requireApiRole(CONTENT_STAFF_ROLES);
+  if (!authCheck.ok) return authCheck.response;
+
+  const { id } = await params;
+  const invalidId = validateObjectId(id);
+  if (invalidId) return invalidId;
+
+  const parsed = await parseJsonBody(req, courseUpdateSchema);
+  if (!parsed.ok) return parsed.response;
+
   try {
     await connectDB();
-    const { id } = await params;
-    const body = await req.json();
-    const course = await Course.findByIdAndUpdate(id, normalizeCoursePayload(body), { new: true });
+    const payload = { ...parsed.data };
+    if (!payload.slug && payload.title) {
+      payload.slug = slugify(payload.title);
+    }
+
+    const course = await Course.findByIdAndUpdate(id, payload, {
+      new: true,
+      runValidators: true,
+    }).lean();
     if (!course) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json(course);
-  } catch {
-    return NextResponse.json({ error: 'Failed to update course' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to update course', 500, '/api/courses/[id]', error);
   }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const authCheck = await requireApiRole(CONTENT_STAFF_ROLES);
+  if (!authCheck.ok) return authCheck.response;
+
+  const { id } = await params;
+  const invalidId = validateObjectId(id);
+  if (invalidId) return invalidId;
+
   try {
     await connectDB();
-    const { id } = await params;
-    await Course.findByIdAndDelete(id);
+    const deleted = await Course.findByIdAndDelete(id).lean();
+    if (!deleted) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ message: 'Deleted' });
-  } catch {
-    return NextResponse.json({ error: 'Failed to delete' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to delete course', 500, '/api/courses/[id]', error);
   }
 }

@@ -1,28 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdmin } from '@/lib/auth';
+import { apiError, parseJsonBody, requireApiRole } from '@/lib/api-guard';
 import connectDB from '@/lib/db';
+import { FOUNDER_ONLY_ROLES } from '@/lib/rbac';
+import { revenueCreateSchema } from '@/lib/schemas';
 import Revenue from '@/models/Revenue';
 
 export async function GET() {
+  const authCheck = await requireApiRole(FOUNDER_ONLY_ROLES);
+  if (!authCheck.ok) return authCheck.response;
+
   try {
-    if (!(await isAdmin())) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
     await connectDB();
     const entries = await Revenue.find().sort({ date: -1 }).lean();
     return NextResponse.json(entries);
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch revenue' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to fetch revenue', 500, '/api/revenue', error);
   }
 }
 
 export async function POST(req: NextRequest) {
+  const authCheck = await requireApiRole(FOUNDER_ONLY_ROLES);
+  if (!authCheck.ok) return authCheck.response;
+
+  const parsed = await parseJsonBody(req, revenueCreateSchema);
+  if (!parsed.ok) return parsed.response;
+
   try {
     await connectDB();
-    const body = await req.json();
-    const entry = await Revenue.create(body);
+    const entry = await Revenue.create(parsed.data);
     return NextResponse.json(entry, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Failed to create entry' }, { status: 500 });
+  } catch (error) {
+    return apiError('Failed to create revenue entry', 500, '/api/revenue', error);
   }
 }

@@ -1,20 +1,15 @@
-import { auth } from '@clerk/nextjs/server';
+import { FOUNDER_ONLY_ROLES, getAuthContext, isFounderAdmin } from '@/lib/rbac';
 
 export async function isAdmin(): Promise<boolean> {
-  const adminUserId = process.env.ADMIN_USER_ID?.trim();
-  if (!adminUserId) return false;
-
-  const { userId } = await auth();
-  return Boolean(userId && userId === adminUserId);
+  return isFounderAdmin();
 }
 
 export async function requireAdmin(): Promise<string> {
-  const adminUserId = process.env.ADMIN_USER_ID?.trim();
-  const { userId } = await auth();
+  const ctx = await getAuthContext();
 
-  if (!adminUserId || !userId || userId !== adminUserId) {
+  if (!ctx || !FOUNDER_ONLY_ROLES.includes(ctx.role)) {
     throw new Error('Unauthorized');
   }
 
-  return userId;
+  return ctx.userId;
 }

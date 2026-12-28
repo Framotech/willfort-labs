@@ -1,41 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiError, parseJsonBody } from '@/lib/api-guard';
 import connectDB from '@/lib/db';
+import { logger } from '@/lib/logger';
+import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit';
+import { contactCreateSchema } from '@/lib/schemas';
 import Lead from '@/models/Lead';
-import { z } from 'zod';
 
-// Strict validation schema
-const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Name too short'),
-  email: z.string().trim().email('Invalid email').toLowerCase(),
-  subject: z.string().trim().optional().default('No Subject'),
-  message: z.string().trim().min(10, 'Message too short'),
-});
+const CONTACT_LIMIT_PER_WINDOW = 5;
+const CONTACT_WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST(req: NextRequest) {
+  const parsed = await parseJsonBody(req, contactCreateSchema);
+  if (!parsed.ok) return parsed.response;
+
   try {
-    // 1. Establish Database Connection
     await connectDB();
 
-    // 2. Parse and Validate Request Body
-    const body = await req.json();
-    const validatedData = contactSchema.safeParse(body);
+    const rateCheck = await checkRateLimit({
+      namespace: 'contact',
+      identifier: getClientIdentifier(req),
+      limit: CONTACT_LIMIT_PER_WINDOW,
+      windowMs: CONTACT_WINDOW_MS,
+    });
 
-    if (!validatedData.success) {
+    if (!rateCheck.allowed) {
       return NextResponse.json(
-        { success: false, error: validatedData.error.flatten().fieldErrors },
-        { status: 400 },
+        { success: false, error: 'Too many requests. Please try again shortly.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateCheck.retryAfterSeconds) },
+        },
       );
     }
 
-    const { name, email, subject, message } = validatedData.data;
+    const { name, email, subject, message } = parsed.data;
 
-    // 3. Optional: Rate Limiting / Duplicate Check
-    // Prevents the same person from sending the exact same message twice within 10 mins
     const existingLead = await Lead.findOne({
       email,
       message,
-      createdAt: { $gt: new Date(Date.now() - 10 * 60 * 1000) },
-    });
+      createdAt: { $gt: new Date(Date.now() - CONTACT_WINDOW_MS) },
+    })
+      .select('_id')
+      .lean();
 
     if (existingLead) {
       return NextResponse.json(
@@ -44,18 +50,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Create Lead in MongoDB
     const lead = await Lead.create({
       name,
       email,
       subject,
       message,
-      source: 'portfolio_v2', // Tracking which version/site sent the lead
+      source: 'willfort_labs_web',
       status: 'new',
     });
 
-    // 5. System Response
-    console.log(`[TERMINAL] New Lead Received: ${name} (${email})`);
+    logger.info('New contact inquiry recorded', {
+      route: '/api/contact',
+      resourceId: String(lead._id),
+    });
 
     return NextResponse.json(
       {
@@ -66,15 +73,11 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    // Precise Error Logging for Production
-    console.error('[DATABASE ERROR]:', error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'System failure: Failed to transmit message to core database.',
-      },
-      { status: 500 },
+    return apiError(
+      'Failed to transmit message. Please try again later.',
+      500,
+      '/api/contact',
+      error,
     );
   }
 }

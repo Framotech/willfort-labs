@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import AdminSidebar from '@/components/admin/AdminSidebar';
-import { requireAdmin } from '@/lib/auth';
+import { CONTENT_STAFF_ROLES, requireRole } from '@/lib/rbac';
 
 export const metadata: Metadata = {
   robots: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   try {
-    await requireAdmin();
+    await requireRole(CONTENT_STAFF_ROLES);
   } catch {
     const { userId } = await auth();
     redirect(userId ? '/' : '/admin/sign-in');
