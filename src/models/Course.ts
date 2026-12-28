@@ -46,9 +46,8 @@ const CourseSchema = new Schema<ICourse>(
     published: { type: Boolean, default: false },
     tags: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
-
 
 const Course = mongoose.models.Course || mongoose.model<ICourse>('Course', CourseSchema);
 export default Course;

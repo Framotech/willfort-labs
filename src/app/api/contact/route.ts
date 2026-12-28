@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     if (!validatedData.success) {
       return NextResponse.json(
         { success: false, error: validatedData.error.flatten().fieldErrors },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -31,16 +31,16 @@ export async function POST(req: NextRequest) {
 
     // 3. Optional: Rate Limiting / Duplicate Check
     // Prevents the same person from sending the exact same message twice within 10 mins
-    const existingLead = await Lead.findOne({ 
-      email, 
-      message, 
-      createdAt: { $gt: new Date(Date.now() - 10 * 60 * 1000) } 
+    const existingLead = await Lead.findOne({
+      email,
+      message,
+      createdAt: { $gt: new Date(Date.now() - 10 * 60 * 1000) },
     });
 
     if (existingLead) {
       return NextResponse.json(
-        { success: false, error: "Duplicate transmission detected. Please wait." },
-        { status: 429 }
+        { success: false, error: 'Duplicate transmission detected. Please wait.' },
+        { status: 429 },
       );
     }
 
@@ -51,31 +51,30 @@ export async function POST(req: NextRequest) {
       subject,
       message,
       source: 'portfolio_v2', // Tracking which version/site sent the lead
-      status: 'new'
+      status: 'new',
     });
 
     // 5. System Response
     console.log(`[TERMINAL] New Lead Received: ${name} (${email})`);
-    
-    return NextResponse.json(
-      { 
-        success: true, 
-        message: 'Transmission Successful', 
-        transmissionID: lead._id 
-      },
-      { status: 201 }
-    );
 
+    return NextResponse.json(
+      {
+        success: true,
+        message: 'Transmission Successful',
+        transmissionID: lead._id,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     // Precise Error Logging for Production
     console.error('[DATABASE ERROR]:', error);
 
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'System failure: Failed to transmit message to core database.' 
+      {
+        success: false,
+        error: 'System failure: Failed to transmit message to core database.',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

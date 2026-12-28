@@ -34,9 +34,8 @@ const ProjectSchema = new Schema<IProject>(
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Project = mongoose.models.Project || mongoose.model<IProject>('Project', ProjectSchema);
 export default Project;
- 

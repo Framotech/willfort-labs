@@ -16,7 +16,7 @@ const SkillSchema = new Schema<ISkill>(
     icon: { type: String, default: '' },
     order: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Skill = mongoose.models.Skill || mongoose.model<ISkill>('Skill', SkillSchema);

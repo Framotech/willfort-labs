@@ -39,7 +39,7 @@ export async function GET() {
     console.error('LAB ERROR:', error);
     return NextResponse.json(
       { error: 'Failed to fetch lab data', details: String(error) },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

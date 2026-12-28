@@ -32,7 +32,7 @@ const VideoSchema = new Schema<IVideo>(
     published: { type: Boolean, default: false },
     views: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Video = mongoose.models.Video || mongoose.model<IVideo>('Video', VideoSchema);

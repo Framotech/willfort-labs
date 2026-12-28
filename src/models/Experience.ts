@@ -24,9 +24,9 @@ const ExperienceSchema = new Schema<IExperience>(
     current: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-
-const Experience = mongoose.models.Experience || mongoose.model<IExperience>('Experience', ExperienceSchema);
+const Experience =
+  mongoose.models.Experience || mongoose.model<IExperience>('Experience', ExperienceSchema);
 export default Experience;
