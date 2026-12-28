@@ -39,5 +39,7 @@ const StudioSchema = new Schema<IStudio>(
   { timestamps: true },
 );
 
+StudioSchema.index({ published: 1, order: 1, createdAt: -1 });
+
 const Studio = mongoose.models.Studio || mongoose.model<IStudio>('Studio', StudioSchema);
 export default Studio;

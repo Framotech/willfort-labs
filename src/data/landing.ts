@@ -82,19 +82,20 @@ export const STUDIO_BRAND: StudioBrand = {
 };
 
 export const NAV_LINKS: readonly NavItem[] = [
-  { label: 'Explore', href: '/projects' },
-  { label: 'Research', href: '/blog' },
+  { label: 'Solutions', href: '/solutions' },
+  { label: 'Research', href: '/research' },
   { label: 'Academy', href: '/academy' },
+  { label: 'Collaborate', href: '/contact' },
 ];
 
 export const FOOTER_NAVIGATION = {
   explore: [
     { label: 'Our Focus', href: '/#focus' },
-    { label: 'Solutions', href: '/projects' },
+    { label: 'Solutions', href: '/solutions' },
     { label: 'Academy', href: '/academy' },
   ] satisfies readonly NavItem[],
   research: [
-    { label: 'DeepMinds', href: '/blog' },
+    { label: 'DeepMinds', href: '/research' },
     { label: 'The Studio', href: '/#studio' },
     { label: 'Collaborate', href: '/contact' },
   ] satisfies readonly NavItem[],
@@ -109,7 +110,7 @@ export const HERO_CONTENT = {
   headlineAccent: 'better health and scientific discovery.',
   subtitle:
     'Combining artificial intelligence, data science and software engineering to improve patient care and accelerate research.',
-  primaryCta: { label: 'View solutions', href: '/projects' } satisfies NavItem,
+  primaryCta: { label: 'View solutions', href: '/solutions' } satisfies NavItem,
   secondaryCta: { label: 'Talk to us', href: '/contact' } satisfies NavItem,
   videoSrc: '/media/hero-showcase.mp4',
 } as const;
@@ -128,7 +129,7 @@ export const FOCUS_PORTALS: readonly FocusPortalItem[] = [
     description:
       'Tools that help care teams spot risk early and focus on the person in front of them.',
     kicker: 'Clinical Care',
-    href: '/projects',
+    href: '/solutions',
     stageClassName: 'bg-gradient-to-br from-blue-100 via-sky-50 to-white',
   },
   {
@@ -137,7 +138,7 @@ export const FOCUS_PORTALS: readonly FocusPortalItem[] = [
     description:
       'Original studies and clear insights that turn raw observations into confident answers.',
     kicker: 'Scientific Research',
-    href: '/blog',
+    href: '/research',
     stageClassName: 'bg-gradient-to-br from-indigo-100 via-violet-50 to-white',
   },
   {

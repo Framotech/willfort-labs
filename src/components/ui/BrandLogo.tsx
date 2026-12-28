@@ -26,7 +26,7 @@ export default function BrandLogo({
         width={172}
         height={38}
         priority={priority}
-        className={`${className} w-auto shrink-0 object-contain`}
+        className={`brand-logo-img ${className} w-auto shrink-0 object-contain`}
       />
     </Link>
   );

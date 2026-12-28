@@ -27,6 +27,8 @@ const TestimonialSchema = new Schema<ITestimonial>(
   { timestamps: true },
 );
 
+TestimonialSchema.index({ approved: 1, order: 1, createdAt: -1 });
+
 const Testimonial =
   mongoose.models.Testimonial || mongoose.model<ITestimonial>('Testimonial', TestimonialSchema);
 export default Testimonial;

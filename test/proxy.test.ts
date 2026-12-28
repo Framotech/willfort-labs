@@ -81,6 +81,21 @@ describe('proxy perimeter middleware', () => {
     const handler = capturedHandlerRef.current;
 
     await handler!({ protect }, makeRequest('/admin/sign-in', 'GET'));
+    await handler!({ protect }, makeRequest('/solutions', 'GET'));
+    await handler!({ protect }, makeRequest('/research', 'GET'));
+    await handler!({ protect }, makeRequest('/privacy', 'GET'));
+    await handler!({ protect }, makeRequest('/terms', 'GET'));
     expect(protect).not.toHaveBeenCalled();
+  });
+
+  it('requires authentication on /academy/portal and protected work-item/enrollment APIs', async () => {
+    const protect = vi.fn().mockResolvedValue(undefined);
+    const handler = capturedHandlerRef.current;
+
+    await handler!({ protect }, makeRequest('/academy/portal', 'GET'));
+    await handler!({ protect }, makeRequest('/api/work-items', 'GET'));
+    await handler!({ protect }, makeRequest('/api/enrollments', 'GET'));
+
+    expect(protect).toHaveBeenCalledTimes(3);
   });
 });
