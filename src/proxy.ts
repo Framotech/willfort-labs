@@ -1,8 +1,14 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
+const isStudentPortalRoute = createRouteMatcher(['/academy/portal(.*)']);
 const isApiRoute = createRouteMatcher(['/api(.*)']);
-const isProtectedApiRoute = createRouteMatcher(['/api/leads(.*)', '/api/revenue(.*)']);
+const isProtectedApiRoute = createRouteMatcher([
+  '/api/leads(.*)',
+  '/api/revenue(.*)',
+  '/api/work-items(.*)',
+  '/api/enrollments(.*)',
+]);
 const isPublicApiReadRoute = createRouteMatcher([
   '/api/config',
   '/api/courses(.*)',
@@ -13,16 +19,30 @@ const isPublicApiReadRoute = createRouteMatcher([
   '/api/projects(.*)',
   '/api/skills(.*)',
   '/api/studio(.*)',
+  '/api/team(.*)',
   '/api/testimonials(.*)',
   '/api/videos(.*)',
 ]);
 const isPublicApiWriteRoute = createRouteMatcher(['/api/contact(.*)', '/api/testimonials']);
 const isPublicRoute = createRouteMatcher([
   '/',
+  '/solutions(.*)',
+  '/research(.*)',
+  '/partnerships(.*)',
+  '/about(.*)',
+  '/privacy',
+  '/terms',
   '/projects(.*)',
   '/blog(.*)',
-  '/academy(.*)',
+  '/academy',
+  '/academy/((?!portal).*)',
+  '/courses(.*)',
   '/contact(.*)',
+  '/studio(.*)',
+  '/community(.*)',
+  '/cv(.*)',
+  '/resume(.*)',
+  '/videos(.*)',
   '/sign-in(.*)',
   '/admin/sign-in(.*)',
 ]);
@@ -43,6 +63,13 @@ export default clerkMiddleware(async (auth, req) => {
     }
 
     await auth.protect();
+    return;
+  }
+
+  if (isStudentPortalRoute(req)) {
+    const signInUrl = new URL('/sign-in', req.url);
+    signInUrl.searchParams.set('redirect_url', req.url);
+    await auth.protect({ unauthenticatedUrl: signInUrl.toString() });
     return;
   }
 

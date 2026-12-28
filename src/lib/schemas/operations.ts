@@ -4,10 +4,13 @@ import {
   optionalMediaUrlSchema,
   stringListSchema,
 } from '@/lib/schemas/common';
+import { DEAL_STAGES, INQUIRY_TYPES, REVENUE_CATEGORIES } from '@/lib/domain-constants';
 
 export const contactCreateSchema = z.object({
   name: z.string().trim().min(2, 'Name too short').max(150),
   email: z.string().trim().email('Invalid email').max(254).toLowerCase(),
+  organization: z.string().trim().max(200).optional().default(''),
+  inquiryType: z.enum(INQUIRY_TYPES).optional().default('general'),
   subject: z.string().trim().max(250).optional().default('No Subject'),
   message: z.string().trim().min(10, 'Message too short').max(5000),
 });
@@ -15,9 +18,13 @@ export const contactCreateSchema = z.object({
 export const leadUpdateSchema = z.object({
   name: z.string().trim().min(1).max(150).optional(),
   email: z.string().trim().email().max(254).toLowerCase().optional(),
+  organization: z.string().trim().max(200).optional(),
   subject: z.string().trim().max(250).optional(),
   message: z.string().trim().min(1).max(5000).optional(),
   source: z.string().trim().max(100).optional(),
+  inquiryType: z.enum(INQUIRY_TYPES).optional(),
+  stage: z.enum(DEAL_STAGES).optional(),
+  assignedTo: z.string().trim().max(120).optional(),
   status: z.enum(['new', 'read', 'replied', 'archived']).optional(),
 });
 
@@ -25,7 +32,7 @@ export const revenueCreateSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(250),
   amount: z.coerce.number().min(0, 'Amount cannot be negative').max(1000000000),
   currency: z.string().trim().min(3).max(10).default('USD'),
-  category: z.enum(['freelance', 'saas', 'course', 'consulting', 'other']).default('freelance'),
+  category: z.enum(REVENUE_CATEGORIES).default('solutions'),
   client: z.string().trim().max(200).optional(),
   project: z.string().trim().max(200).optional(),
   status: z.enum(['received', 'pending', 'overdue']).default('pending'),

@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '**.githubusercontent.com' },
     ],
   },
+  async redirects() {
+    return [
+      { source: '/projects', destination: '/solutions', permanent: true },
+      { source: '/projects/:slug', destination: '/solutions/:slug', permanent: true },
+      { source: '/blog', destination: '/research', permanent: true },
+      { source: '/blog/:slug', destination: '/research/:slug', permanent: true },
+      { source: '/courses/:slug', destination: '/academy/:slug', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

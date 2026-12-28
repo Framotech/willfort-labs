@@ -19,5 +19,7 @@ const SkillSchema = new Schema<ISkill>(
   { timestamps: true },
 );
 
+SkillSchema.index({ order: 1, category: 1 });
+
 const Skill = mongoose.models.Skill || mongoose.model<ISkill>('Skill', SkillSchema);
 export default Skill;

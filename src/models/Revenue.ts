@@ -1,10 +1,13 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, type Document } from 'mongoose';
+import { REVENUE_CATEGORIES, type RevenueCategory } from '@/lib/domain-constants';
+
+export { REVENUE_CATEGORIES, type RevenueCategory };
 
 export interface IRevenue extends Document {
   title: string;
   amount: number;
   currency: string;
-  category: 'freelance' | 'saas' | 'course' | 'consulting' | 'other';
+  category: RevenueCategory;
   client: string;
   project: string;
   status: 'received' | 'pending' | 'overdue';
@@ -19,8 +22,8 @@ const RevenueSchema = new Schema<IRevenue>(
     currency: { type: String, default: 'USD' },
     category: {
       type: String,
-      enum: ['freelance', 'saas', 'course', 'consulting', 'other'],
-      default: 'freelance',
+      enum: REVENUE_CATEGORIES,
+      default: 'solutions',
     },
     client: { type: String, default: '' },
     project: { type: String, default: '' },
@@ -34,6 +37,10 @@ const RevenueSchema = new Schema<IRevenue>(
   },
   { timestamps: true },
 );
+
+RevenueSchema.index({ date: -1 });
+RevenueSchema.index({ status: 1, date: -1 });
+RevenueSchema.index({ category: 1, date: -1 });
 
 const Revenue = mongoose.models.Revenue || mongoose.model<IRevenue>('Revenue', RevenueSchema);
 export default Revenue;

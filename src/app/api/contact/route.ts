@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, subject, message } = parsed.data;
+    const { name, email, organization, inquiryType, subject, message } = parsed.data;
 
     const existingLead = await Lead.findOne({
       email,
@@ -53,9 +53,12 @@ export async function POST(req: NextRequest) {
     const lead = await Lead.create({
       name,
       email,
+      organization,
+      inquiryType,
       subject,
       message,
       source: 'willfort_labs_web',
+      stage: 'new',
       status: 'new',
     });
 
