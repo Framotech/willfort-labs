@@ -38,7 +38,7 @@ const EventSchema = new Schema<IEvent>(
     featured: { type: Boolean, default: false },
     status: { type: String, enum: ['upcoming', 'ongoing', 'ended'], default: 'upcoming' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Event = mongoose.models.Event || mongoose.model<IEvent>('Event', EventSchema);

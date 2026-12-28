@@ -24,7 +24,7 @@ const PostSchema = new Schema<IPost>(
     tags: { type: [String], default: [] },
     readTime: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Post = mongoose.models.Post || mongoose.model<IPost>('Post', PostSchema);

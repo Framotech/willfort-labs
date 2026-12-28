@@ -12,6 +12,7 @@ export interface ISiteConfig extends Document {
   github: string;
   twitter: string;
   linkedin: string;
+  youtube: string;
   website: string;
   theme: string;
   seoTitle: string;
@@ -36,6 +37,7 @@ const SiteConfigSchema = new Schema<ISiteConfig>(
     github: { type: String, default: '' },
     twitter: { type: String, default: '' },
     linkedin: { type: String, default: 'https://www.linkedin.com/in/francisamoako' },
+    youtube: { type: String, default: '' },
     website: { type: String, default: '' },
     theme: { type: String, default: 'dark' },
     seoTitle: { type: String, default: '' },

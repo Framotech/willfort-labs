@@ -29,7 +29,7 @@ export default function AdminMediaUpload({
 
     const request = new XMLHttpRequest();
     request.open('POST', '/api/media/upload');
-    request.upload.onprogress = event => {
+    request.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         setProgress(Math.round((event.loaded / event.total) * 100));
       }
@@ -54,12 +54,12 @@ export default function AdminMediaUpload({
 
   return (
     <label
-      onDragOver={event => {
+      onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
       }}
       onDragLeave={() => setDragging(false)}
-      onDrop={event => {
+      onDrop={(event) => {
         event.preventDefault();
         const file = event.dataTransfer.files?.[0];
         if (file) uploadFile(file);
@@ -78,7 +78,7 @@ export default function AdminMediaUpload({
         type="file"
         accept={accept}
         style={{ display: 'none' }}
-        onChange={event => {
+        onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) uploadFile(file);
         }}

@@ -38,7 +38,12 @@ function parseVimeoId(url: URL | null) {
   if (!url) return '';
   const host = url.hostname.replace(/^www\./, '');
   if (!host.endsWith('vimeo.com')) return '';
-  return url.pathname.split('/').filter(Boolean).find(segment => /^\d+$/.test(segment)) || '';
+  return (
+    url.pathname
+      .split('/')
+      .filter(Boolean)
+      .find((segment) => /^\d+$/.test(segment)) || ''
+  );
 }
 
 export function parseVideoSource(source: string, fallbackYoutubeId = ''): ParsedVideoSource {

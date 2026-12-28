@@ -32,7 +32,7 @@ const RevenueSchema = new Schema<IRevenue>(
     date: { type: Date, default: Date.now },
     notes: { type: String, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Revenue = mongoose.models.Revenue || mongoose.model<IRevenue>('Revenue', RevenueSchema);
