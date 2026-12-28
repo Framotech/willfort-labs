@@ -6,11 +6,13 @@ on:
       - main
       - development
       - staging
+      - 'release/**'
   push:
     branches:
       - main
       - development
       - staging
+      - 'release/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -72,6 +74,4 @@ jobs:
         run: npm audit --audit-level=high --omit=dev
 
       - name: Build validation
-        env:
-          NODE_ENV: production
-        run: npm run build
+        run: npx next build --webpack
