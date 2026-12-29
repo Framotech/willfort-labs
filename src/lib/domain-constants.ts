@@ -67,6 +67,11 @@ export const WORK_ITEM_PRIORITIES = ['low', 'medium', 'high', 'critical'] as con
 
 export const ENROLLMENT_STATUSES = ['active', 'completed', 'cancelled'] as const;
 
+export const LECTURE_PROVIDERS = ['panopto', 'youtube', 'vimeo', 'mp4', 'external'] as const;
+export const ASSIGNMENT_TYPES = ['assignment', 'lab', 'project', 'quiz'] as const;
+export const SUBMISSION_TYPES = ['any', 'url', 'text', 'file'] as const;
+export const SUBMISSION_STATUSES = ['submitted', 'graded', 'returned'] as const;
+
 export type SolutionDomain = (typeof SOLUTION_DOMAINS)[number];
 export type LifecycleStage = (typeof LIFECYCLE_STAGES)[number];
 export type ResearchType = (typeof RESEARCH_TYPES)[number];
@@ -79,3 +84,7 @@ export type WorkItemType = (typeof WORK_ITEM_TYPES)[number];
 export type WorkItemStatus = (typeof WORK_ITEM_STATUSES)[number];
 export type WorkItemPriority = (typeof WORK_ITEM_PRIORITIES)[number];
 export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
+export type LectureProvider = (typeof LECTURE_PROVIDERS)[number];
+export type AssignmentType = (typeof ASSIGNMENT_TYPES)[number];
+export type SubmissionType = (typeof SUBMISSION_TYPES)[number];
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];

@@ -26,27 +26,27 @@ interface PublicTeamMember {
 const DISCIPLINES = [
   {
     code: '01',
-    title: 'Clinical Practice (PA)',
+    title: 'Clinical Practice',
     detail:
-      'Direct bedside intuition ensuring every health and scientific workflow respects real clinical urgency, safety, and cognitive load.',
+      'Direct bedside experience ensuring every healthcare and research tool respects real clinical urgency, patient safety, and calm decision-making.',
   },
   {
     code: '02',
-    title: 'Health Data Science',
+    title: 'Health Data & Analytics',
     detail:
-      'Statistical rigor, predictive modeling, and evidence-led validation turning fragmented real-world records into dependable decisions.',
+      'Evidence-led analysis and careful evaluation turning fragmented real-world records into clear, dependable guidance.',
   },
   {
     code: '03',
-    title: 'MBTM Supply Chain & Operations',
+    title: 'Operations & Supply Chain',
     detail:
-      'Business technology management and logistics discipline so software solves operational bottlenecks across clinics and enterprises.',
+      'Practical business and logistics strategy so every solution removes everyday bottlenecks across clinics and growing enterprises.',
   },
   {
     code: '04',
-    title: 'Software & Systems Engineering',
+    title: 'Applied Product Design',
     detail:
-      'Security-first architecture, cloud-native delivery, automated CI/CD, and durable full-stack platforms built for long-term scale.',
+      'Reliable, privacy-conscious digital platforms crafted for clarity, long-term dependability, and effortless daily use.',
   },
 ] as const;
 
@@ -54,13 +54,13 @@ const FALLBACK_TEAM: readonly PublicTeamMember[] = [
   {
     id: 'founder-francis-amoako',
     name: 'Francis Amoako',
-    title: 'Founder & Principal Systems Architect',
-    bio: 'Physician Assistant, Health Data Scientist, MBTM Supply Chain strategist, and Full-Stack Systems Engineer leading Willfort Labs, DeepMinds research, and Willfort Academy.',
+    title: 'Founder & Principal Director',
+    bio: 'Clinician, Health Data Scientist, Operations Strategist, and Product Builder leading Willfort Labs, DeepMinds research, and Willfort Academy.',
     specialties: [
-      'Clinical Practice (PA)',
+      'Clinical Practice',
       'Health Data Science',
-      'Supply Chain & MBTM',
-      'Systems & DevOps Engineering',
+      'Operations & Supply Chain',
+      'Applied Innovation',
     ],
     avatar: '',
     linkedin: 'https://www.linkedin.com/in/francisamoako',
@@ -111,23 +111,22 @@ export default async function AboutPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
           About Willfort Labs
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          An Applied Research &amp; Systems Engineering Firm
+          An Applied Research, Innovation &amp; Learning Institution
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Willfort Labs operates at the intersection of clinical reality, scientific discovery,
-          enterprise operations, and software engineering — researching, prototyping, and shipping
-          high-impact technology systems alongside structured technical education through Willfort
-          Academy.
+          Willfort Labs works at the intersection of clinical care, scientific discovery,
+          organizational operations, and modern technology — designing practical solutions alongside
+          structured learning through Willfort Academy.
         </p>
       </header>
 
       <section aria-label="Multidisciplinary DNA" className="mt-14">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-          Multidisciplinary Unfair Advantage
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+          Our Multidisciplinary Foundation
         </h2>
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {DISCIPLINES.map((item) => (
@@ -135,7 +134,9 @@ export default async function AboutPage() {
               key={item.code}
               className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6"
             >
-              <span className="font-mono text-xs font-bold text-[var(--accent)]">{item.code}</span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-tint)] text-xs font-semibold text-[var(--accent)]">
+                {item.code}
+              </span>
               <h3 className="mt-3 text-lg font-bold tracking-tight text-[var(--ink-primary)]">
                 {item.title}
               </h3>
@@ -150,11 +151,11 @@ export default async function AboutPage() {
       <section aria-label="Leadership and Team" className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
               Leadership &amp; Team
             </h2>
             <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Builders, Clinicians &amp; Applied Researchers
+              Clinicians, Researchers &amp; Practical Builders
             </p>
           </div>
 

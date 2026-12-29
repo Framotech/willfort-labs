@@ -13,25 +13,25 @@ const ENGAGEMENT_TRACKS = [
     icon: FlaskConical,
     title: 'Research Collaborations',
     summary:
-      'Joint scientific studies, clinical AI evaluation protocols, public-health analytics, and open research publications with academic and clinical partners.',
+      'Joint scientific studies, clinical evaluation projects, public-health insights, and open publications with academic and healthcare partners.',
   },
   {
     icon: Cpu,
-    title: 'Custom Applied Systems',
+    title: 'Custom Applied Solutions',
     summary:
-      'End-to-end architecture and production engineering for healthcare platforms, supply-chain telemetry, IoT workflows, and resilient enterprise software.',
+      'Thoughtfully designed platforms for healthcare teams, supply-chain visibility, connected monitoring, and dependable organizational workflows.',
   },
   {
     icon: GraduationCap,
     title: 'Institutional Academy Training',
     summary:
-      'Structured upskilling cohorts across Software Development, Cloud/DevOps, AI/ML, IoT, and Technology Enterprises tailored for institutions and teams.',
+      'Structured learning cohorts across technology, data science, artificial intelligence, and enterprise leadership tailored for universities and teams.',
   },
   {
     icon: Compass,
-    title: 'Technical & Systems Advisory',
+    title: 'Strategic Advisory',
     summary:
-      'Architecture audits, security hardening, CI/CD modernization, and data-platform strategy grounded in real clinical and operational constraints.',
+      'Practical guidance on digital readiness, clinical workflow improvement, and data strategy grounded in real-world operations.',
   },
 ] as const;
 
@@ -39,7 +39,7 @@ export default function PartnershipsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
           Institutional Collaboration
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
@@ -47,7 +47,7 @@ export default function PartnershipsPage() {
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
           We partner with clinics, research groups, enterprises, and public institutions to design
-          rigorous systems, validate evidence, and build lasting engineering capability.
+          dependable solutions, validate real-world evidence, and build lasting capability.
         </p>
       </header>
 

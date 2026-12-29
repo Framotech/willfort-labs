@@ -8,6 +8,9 @@ const isProtectedApiRoute = createRouteMatcher([
   '/api/revenue(.*)',
   '/api/work-items(.*)',
   '/api/enrollments(.*)',
+  '/api/lectures(.*)',
+  '/api/assignments(.*)',
+  '/api/submissions(.*)',
 ]);
 const isPublicApiReadRoute = createRouteMatcher([
   '/api/config',
@@ -44,6 +47,7 @@ const isPublicRoute = createRouteMatcher([
   '/resume(.*)',
   '/videos(.*)',
   '/sign-in(.*)',
+  '/sign-up(.*)',
   '/admin/sign-in(.*)',
 ]);
 

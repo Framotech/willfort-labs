@@ -48,15 +48,15 @@ export default function ResearchHubClient({
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
           Willfort DeepMinds · Applied Research
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          Research Papers, Clinical Briefs &amp; Architecture Notes
+          Research Papers, Clinical Briefs &amp; Field Studies
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Evidence-led explorations across clinical intelligence, health data science, supply-chain
-          operations, and production software systems.
+          Evidence-led explorations across clinical care, health data science, operations, and
+          practical innovation.
         </p>
       </header>
 

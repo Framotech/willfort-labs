@@ -8,7 +8,7 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.willfortlabs.com https://api.cloudinary.com https://res.cloudinary.com https://clerk-telemetry.com",
-  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://*.clerk.accounts.dev https://*.clerk.com https://clerk.willfortlabs.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://*.panopto.com https://*.panopto.eu https://*.clerk.accounts.dev https://*.clerk.com https://clerk.willfortlabs.com https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "object-src 'none'",

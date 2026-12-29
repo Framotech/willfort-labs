@@ -71,15 +71,15 @@ export default function SolutionsCatalogClient({
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-          Willfort Labs · Applied Systems
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+          Willfort Labs · Applied Solutions
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          Built Solutions &amp; Technical Case Studies
+          Solutions &amp; Real-World Case Studies
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Production platforms, clinical intelligence tools, supply-chain engines, and research
-          prototypes engineered for real-world operational reliability.
+          Clinical support tools, operational platforms, supply-chain insights, and research
+          prototypes designed for everyday reliability.
         </p>
       </header>
 
@@ -97,7 +97,7 @@ export default function SolutionsCatalogClient({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search systems, domains, or stack..."
+              placeholder="Search solutions or domains..."
               aria-label="Search solutions"
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
@@ -215,7 +215,7 @@ export default function SolutionsCatalogClient({
                     {item.domain}
                   </span>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${STAGE_BADGE[item.lifecycleStage]}`}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${STAGE_BADGE[item.lifecycleStage]}`}
                   >
                     {STAGE_LABEL[item.lifecycleStage]}
                   </span>
@@ -239,7 +239,7 @@ export default function SolutionsCatalogClient({
                     {item.metrics.slice(0, 2).map((metric) => (
                       <span
                         key={metric}
-                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-primary)]"
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)]"
                       >
                         {metric}
                       </span>
@@ -289,11 +289,11 @@ export default function SolutionsCatalogClient({
 
       <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 sm:flex-row sm:items-center sm:p-10">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Custom Applied Systems
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+            Custom Solutions
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Need a clinical, scientific, or enterprise system built to production standards?
+            Need a clinical, research, or enterprise solution built for everyday impact?
           </h2>
         </div>
         <Link

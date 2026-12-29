@@ -75,7 +75,7 @@ export interface EcosystemPartner {
 export const STUDIO_BRAND: StudioBrand = {
   name: 'Willfort Labs',
   logoSrc: '/logo.png',
-  tagline: 'Clinical Intelligence & Systems Engineering',
+  tagline: 'Clinical Intelligence, Research & Academy',
   defaultEmail: 'hello@willfortlabs.com',
   defaultGithubUrl: 'https://github.com/Framotech',
   defaultLinkedinUrl: 'https://www.linkedin.com/in/francisamoako',
@@ -108,9 +108,9 @@ export const FOOTER_NAVIGATION = {
 
 export const HERO_CONTENT = {
   headlineLead: 'Applied intelligence for',
-  headlineAccent: 'clinical care, scientific discovery, and resilient systems.',
+  headlineAccent: 'clinical care, scientific discovery, and resilient organizations.',
   subtitle:
-    'Combining clinical practice, health data science, supply-chain operations, and systems engineering to research, prototype, and ship durable technology.',
+    'Bringing together clinical practice, health research, operational strategy, and thoughtful technology to build practical tools and world-class learning.',
   primaryCta: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
   secondaryCta: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
   videoSrc: '/media/hero-showcase.mp4',
@@ -346,7 +346,7 @@ export const ECOSYSTEM_PARTNERS: readonly EcosystemPartner[] = [
 
 export const COLLABORATE_CTA = {
   eyebrow: 'PARTNERSHIPS',
-  headline: 'Building a clinical, scientific, or enterprise system that demands engineering rigor?',
+  headline: 'Building a clinical, research, or enterprise initiative that demands lasting quality?',
   primaryAction: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
   secondaryAction: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
 } as const;

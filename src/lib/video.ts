@@ -1,4 +1,4 @@
-export type VideoSourceType = 'youtube' | 'vimeo' | 'mp4' | 'external' | 'unknown';
+export type VideoSourceType = 'youtube' | 'vimeo' | 'panopto' | 'mp4' | 'external' | 'unknown';
 
 export interface ParsedVideoSource {
   type: VideoSourceType;
@@ -46,6 +46,24 @@ function parseVimeoId(url: URL | null) {
   );
 }
 
+function parsePanoptoEmbed(url: URL | null): { embedUrl: string; sessionId: string } | null {
+  if (!url) return null;
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const host = url.hostname.toLowerCase();
+  const isPanoptoHost = host.endsWith('.panopto.com') || host.endsWith('.panopto.eu');
+  if (!isPanoptoHost) return null;
+
+  const sessionId = url.searchParams.get('id') || url.searchParams.get('pid') || '';
+  const embed = new URL(url.toString());
+  if (/\/Panopto\/Pages\/Viewer\.aspx/i.test(embed.pathname)) {
+    embed.pathname = embed.pathname.replace(/Viewer\.aspx/i, 'Embed.aspx');
+  }
+  return {
+    embedUrl: embed.toString(),
+    sessionId,
+  };
+}
+
 export function parseVideoSource(source: string, fallbackYoutubeId = ''): ParsedVideoSource {
   const raw = source.trim() || fallbackYoutubeId.trim();
   const url = parseUrl(raw);
@@ -74,8 +92,24 @@ export function parseVideoSource(source: string, fallbackYoutubeId = ''): Parsed
     };
   }
 
+  const panopto = parsePanoptoEmbed(url);
+  if (panopto) {
+    return {
+      type: 'panopto',
+      originalUrl: raw,
+      embedUrl: panopto.embedUrl,
+      playbackUrl: raw,
+      providerId: panopto.sessionId,
+      thumbnailUrl: '',
+    };
+  }
+
   const lower = raw.toLowerCase();
-  const isMp4 = lower.endsWith('.mp4') || lower.includes('.mp4?') || lower.startsWith('/uploads/');
+  const isMp4 =
+    lower.endsWith('.mp4') ||
+    lower.includes('.mp4?') ||
+    lower.startsWith('/uploads/') ||
+    lower.includes('/video/upload/');
 
   if (isMp4) {
     return {

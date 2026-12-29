@@ -1,5 +1,6 @@
 'use client';
 
+import { ExternalLink } from 'lucide-react';
 import { parseVideoSource } from '@/lib/video';
 
 interface VideoPlayerProps {
@@ -17,20 +18,14 @@ export default function VideoPlayer({
 }: VideoPlayerProps) {
   const source = parseVideoSource(sourceUrl, youtubeId);
 
-  if (source.type === 'youtube' || source.type === 'vimeo') {
+  if (source.type === 'youtube' || source.type === 'vimeo' || source.type === 'panopto') {
     return (
       <iframe
         title={title}
         src={source.embedUrl}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
-        style={{
-          width: '100%',
-          aspectRatio: '16 / 9',
-          border: '0',
-          display: 'block',
-          background: '#000',
-        }}
+        className="block aspect-video w-full border-0 bg-slate-950"
       />
     );
   }
@@ -42,28 +37,36 @@ export default function VideoPlayer({
         playsInline
         preload="metadata"
         poster={thumbnailUrl || undefined}
-        style={{ width: '100%', aspectRatio: '16 / 9', display: 'block', background: '#000' }}
+        className="block aspect-video w-full bg-slate-950"
       >
         <source src={source.playbackUrl} type="video/mp4" />
       </video>
     );
   }
 
+  if (source.type === 'external' && /^https?:\/\//i.test(source.playbackUrl)) {
+    return (
+      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center">
+        <p className="text-sm font-medium text-[var(--ink-primary)]">{title}</p>
+        <p className="max-w-md text-xs text-[var(--ink-muted)]">
+          This recorded session opens in an external institutional player.
+        </p>
+        <a
+          href={source.playbackUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white no-underline hover:bg-[var(--accent-hover)]"
+        >
+          <span>Open Lecture Recording</span>
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    );
+  }
+
   return (
-    <div
-      style={{
-        width: '100%',
-        aspectRatio: '16 / 9',
-        display: 'grid',
-        placeItems: 'center',
-        background: 'var(--bg3)',
-        color: 'var(--text2)',
-        borderBottom: '1px solid var(--border)',
-        padding: '1.5rem',
-        textAlign: 'center',
-      }}
-    >
-      Unsupported video source.
+    <div className="grid aspect-video w-full place-items-center border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center text-sm text-[var(--ink-muted)]">
+      No playable video attached yet.
     </div>
   );
 }
