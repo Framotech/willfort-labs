@@ -1,54 +1,108 @@
 import connectDB from '@/lib/db';
 import { getAuthContext, type AppRole } from '@/lib/rbac';
+import Assignment from '@/models/Assignment';
 import Course from '@/models/Course';
 import Enrollment from '@/models/Enrollment';
 import Lead from '@/models/Lead';
+import LectureRecording from '@/models/LectureRecording';
 import Post from '@/models/Post';
 import Project from '@/models/Project';
 import Revenue from '@/models/Revenue';
+import Studio from '@/models/Studio';
+import Submission from '@/models/Submission';
 import TeamMember from '@/models/TeamMember';
 import Testimonial from '@/models/Testimonial';
 import WorkItem from '@/models/WorkItem';
 import AdminHeader from '@/components/admin/AdminHeader';
 import DashboardClient, {
-  type DashboardStats,
+  type DashboardTelemetry,
   type RecentLeadItem,
   type WorkItemPreview,
 } from '@/components/admin/DashboardClient';
 
-async function getDashboardData(): Promise<{
-  stats: DashboardStats;
+async function getDashboardTelemetry(): Promise<{
+  telemetry: DashboardTelemetry;
   recentLeads: RecentLeadItem[];
   openWorkItems: WorkItemPreview[];
 }> {
+  const emptyTelemetry: DashboardTelemetry = {
+    projects: 0,
+    publishedProjects: 0,
+    lifecycleBreakdown: { ideation: 0, research: 0, prototype: 0, pilot: 0, production: 0 },
+    workItemBreakdown: { backlog: 0, in_progress: 0, review: 0, done: 0 },
+    studioTotal: 0,
+    studioPublished: 0,
+    studioFeatured: 0,
+    postsPublished: 0,
+    postsTotal: 0,
+    coursesPublished: 0,
+    enrollmentsTotal: 0,
+    enrollmentsCompleted: 0,
+    lecturesTotal: 0,
+    assignmentsTotal: 0,
+    ungradedSubmissions: 0,
+    leadsTotal: 0,
+    newLeads: 0,
+    leadStages: { new: 0, qualified: 0, proposal: 0, active: 0, won: 0 },
+    pendingTestimonials: 0,
+    teamMembers: 0,
+    receivedRevenue: 0,
+    pendingRevenue: 0,
+    overdueRevenue: 0,
+    revenueStreams: {
+      solutions: 0,
+      academy: 0,
+      research_grant: 0,
+      advisory: 0,
+      saas: 0,
+      other: 0,
+    },
+  };
+
   try {
     await connectDB();
     const [
-      projects,
-      publishedProjects,
-      openWorkItemsCount,
-      posts,
-      courses,
-      enrollments,
-      leads,
-      newLeads,
+      projectRows,
+      workItemRows,
+      studioTotal,
+      studioPublished,
+      studioFeatured,
+      postsTotal,
+      postsPublished,
+      coursesPublished,
+      enrollmentsTotal,
+      enrollmentsCompleted,
+      lecturesTotal,
+      assignmentsTotal,
+      ungradedSubmissions,
+      leadRows,
       pendingTestimonials,
       teamMembers,
-      revenueEntries,
+      revenueRows,
       recentLeadsRaw,
       openWorkItemsRaw,
     ] = await Promise.all([
-      Project.countDocuments(),
-      Project.countDocuments({ published: true }),
-      WorkItem.countDocuments({ status: { $ne: 'done' } }),
+      Project.find({}, { published: 1, lifecycleStage: 1 }).lean<
+        Array<{ published?: boolean; lifecycleStage?: string }>
+      >(),
+      WorkItem.find({}, { status: 1 }).lean<Array<{ status?: string }>>(),
+      Studio.countDocuments(),
+      Studio.countDocuments({ published: true }),
+      Studio.countDocuments({ featured: true }),
+      Post.countDocuments(),
       Post.countDocuments({ published: true }),
       Course.countDocuments({ published: true }),
       Enrollment.countDocuments(),
-      Lead.countDocuments(),
-      Lead.countDocuments({ status: 'new' }),
+      Enrollment.countDocuments({ status: 'completed' }),
+      LectureRecording.countDocuments(),
+      Assignment.countDocuments(),
+      Submission.countDocuments({ status: 'submitted' }),
+      Lead.find({}, { status: 1, stage: 1 }).lean<Array<{ status?: string; stage?: string }>>(),
       Testimonial.countDocuments({ approved: false }),
       TeamMember.countDocuments(),
-      Revenue.find({}, { amount: 1, status: 1 }).lean(),
+      Revenue.find({}, { amount: 1, status: 1, category: 1 }).lean<
+        Array<{ amount?: number; status?: string; category?: string }>
+      >(),
       Lead.find().sort({ createdAt: -1 }).limit(6).lean(),
       WorkItem.find({ status: { $ne: 'done' } })
         .sort({ createdAt: -1 })
@@ -56,67 +110,113 @@ async function getDashboardData(): Promise<{
         .lean(),
     ]);
 
+    const lifecycleBreakdown = { ideation: 0, research: 0, prototype: 0, pilot: 0, production: 0 };
+    let publishedProjects = 0;
+    for (const p of projectRows) {
+      if (p.published) publishedProjects += 1;
+      const stage = p.lifecycleStage as keyof typeof lifecycleBreakdown | undefined;
+      if (stage && stage in lifecycleBreakdown) {
+        lifecycleBreakdown[stage] += 1;
+      } else {
+        lifecycleBreakdown.prototype += 1;
+      }
+    }
+
+    const workItemBreakdown = { backlog: 0, in_progress: 0, review: 0, done: 0 };
+    for (const w of workItemRows) {
+      const st = w.status as keyof typeof workItemBreakdown | undefined;
+      if (st && st in workItemBreakdown) workItemBreakdown[st] += 1;
+    }
+
+    const leadStages = { new: 0, qualified: 0, proposal: 0, active: 0, won: 0 };
+    let newLeads = 0;
+    for (const l of leadRows) {
+      if (l.status === 'new') newLeads += 1;
+      const st = (l.stage || 'new') as keyof typeof leadStages;
+      if (st in leadStages) leadStages[st] += 1;
+    }
+
     let receivedRevenue = 0;
     let pendingRevenue = 0;
-    for (const entry of revenueEntries as Array<{ amount?: number; status?: string }>) {
-      const amt = Number(entry.amount ?? 0);
-      if (entry.status === 'received') receivedRevenue += amt;
-      if (entry.status === 'pending' || entry.status === 'overdue') pendingRevenue += amt;
+    let overdueRevenue = 0;
+    const revenueStreams = {
+      solutions: 0,
+      academy: 0,
+      research_grant: 0,
+      advisory: 0,
+      saas: 0,
+      other: 0,
+    };
+
+    for (const r of revenueRows) {
+      const amt = Number(r.amount ?? 0);
+      if (r.status === 'received') receivedRevenue += amt;
+      else if (r.status === 'pending') pendingRevenue += amt;
+      else if (r.status === 'overdue') overdueRevenue += amt;
+
+      if (r.category === 'solutions' || r.category === 'freelance') {
+        revenueStreams.solutions += amt;
+      } else if (r.category === 'academy' || r.category === 'course') {
+        revenueStreams.academy += amt;
+      } else if (r.category === 'research_grant') {
+        revenueStreams.research_grant += amt;
+      } else if (r.category === 'advisory' || r.category === 'consulting') {
+        revenueStreams.advisory += amt;
+      } else if (r.category === 'saas') {
+        revenueStreams.saas += amt;
+      } else {
+        revenueStreams.other += amt;
+      }
     }
 
     return {
-      stats: {
-        projects,
+      telemetry: {
+        projects: projectRows.length,
         publishedProjects,
-        openWorkItems: openWorkItemsCount,
-        posts,
-        courses,
-        enrollments,
-        leads,
+        lifecycleBreakdown,
+        workItemBreakdown,
+        studioTotal,
+        studioPublished,
+        studioFeatured,
+        postsPublished,
+        postsTotal,
+        coursesPublished,
+        enrollmentsTotal,
+        enrollmentsCompleted,
+        lecturesTotal,
+        assignmentsTotal,
+        ungradedSubmissions,
+        leadsTotal: leadRows.length,
         newLeads,
+        leadStages,
         pendingTestimonials,
         teamMembers,
         receivedRevenue,
         pendingRevenue,
+        overdueRevenue,
+        revenueStreams,
       },
       recentLeads: JSON.parse(JSON.stringify(recentLeadsRaw)) as RecentLeadItem[],
       openWorkItems: JSON.parse(JSON.stringify(openWorkItemsRaw)) as WorkItemPreview[],
     };
   } catch {
-    return {
-      stats: {
-        projects: 0,
-        publishedProjects: 0,
-        openWorkItems: 0,
-        posts: 0,
-        courses: 0,
-        enrollments: 0,
-        leads: 0,
-        newLeads: 0,
-        pendingTestimonials: 0,
-        teamMembers: 0,
-        receivedRevenue: 0,
-        pendingRevenue: 0,
-      },
-      recentLeads: [],
-      openWorkItems: [],
-    };
+    return { telemetry: emptyTelemetry, recentLeads: [], openWorkItems: [] };
   }
 }
 
 export default async function DashboardPage() {
-  const [authCtx, data] = await Promise.all([getAuthContext(), getDashboardData()]);
+  const [authCtx, data] = await Promise.all([getAuthContext(), getDashboardTelemetry()]);
   const role: AppRole = authCtx?.role ?? 'team_member';
 
   return (
     <div>
       <AdminHeader
         title="Command Center"
-        subtitle="Real-time operational overview across Willfort Labs R&D, Academy LMS, and Partnerships."
+        subtitle="Executive operational telemetry across R&D delivery, Admin Studio, Willfort Academy LMS, and Partnerships."
       />
       <DashboardClient
         role={role}
-        stats={data.stats}
+        telemetry={data.telemetry}
         recentLeads={data.recentLeads}
         openWorkItems={data.openWorkItems}
       />
