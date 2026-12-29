@@ -5,8 +5,8 @@ export default function AdminCoursesPage() {
   return (
     <div>
       <AdminHeader
-        title="Academy OS · Courses & Learners"
-        subtitle="Manage the 6 Willfort Academy tracks, native LMS modules/lessons, checkout modes, and enrolled students."
+        title="Academy Command Centre"
+        subtitle="Manage courses, tuition pricing, Panopto recorded lectures, assignments, grading, and enrolled students."
       />
       <CoursesManager />
     </div>

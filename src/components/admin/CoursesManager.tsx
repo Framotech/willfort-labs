@@ -1,7 +1,14 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Award, BookOpen, Plus, Trash2, Users, X } from 'lucide-react';
+import { Award, BookOpen, ClipboardCheck, Plus, Trash2, Users, Video, X } from 'lucide-react';
+import {
+  AssignmentsAndGradingPanel,
+  PanoptoLecturesPanel,
+  type AdminAssignmentRecord,
+  type AdminLectureRecord,
+  type AdminSubmissionRecord,
+} from '@/components/admin/AcademyOperationsPanels';
 import AdminMediaUpload from '@/components/admin/AdminMediaUpload';
 import { parseApiJson, readApiError } from '@/lib/admin-client';
 import {
@@ -101,16 +108,25 @@ const autoSlug = (title: string) =>
     .replace(/(^-|-$)/g, '');
 
 export default function CoursesManager() {
-  const [activeTab, setActiveTab] = useState<'courses' | 'learners'>('courses');
+  const [activeTab, setActiveTab] = useState<'courses' | 'lectures' | 'assignments' | 'learners'>(
+    'courses',
+  );
   const [courses, setCourses] = useState<Course[]>([]);
   const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
+  const [lectures, setLectures] = useState<AdminLectureRecord[]>([]);
+  const [assignments, setAssignments] = useState<AdminAssignmentRecord[]>([]);
+  const [submissions, setSubmissions] = useState<AdminSubmissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingLearners, setLoadingLearners] = useState(false);
+  const [loadingOps, setLoadingOps] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Course | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [enrollCourseId, setEnrollCourseId] = useState('');
+  const [enrollUserId, setEnrollUserId] = useState('');
+  const [enrollingStudent, setEnrollingStudent] = useState(false);
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
@@ -140,6 +156,59 @@ export default function CoursesManager() {
     }
   }, []);
 
+  const fetchAcademyOps = useCallback(async () => {
+    setLoadingOps(true);
+    setError(null);
+    try {
+      const [lecRes, asgRes, subRes] = await Promise.all([
+        fetch('/api/lectures'),
+        fetch('/api/assignments'),
+        fetch('/api/submissions?scope=all'),
+      ]);
+      const [lecData, asgData, subData] = await Promise.all([
+        parseApiJson<AdminLectureRecord[]>(lecRes, 'Failed to load lectures'),
+        parseApiJson<AdminAssignmentRecord[]>(asgRes, 'Failed to load assignments'),
+        parseApiJson<AdminSubmissionRecord[]>(subRes, 'Failed to load submissions'),
+      ]);
+      setLectures(Array.isArray(lecData) ? lecData : []);
+      setAssignments(Array.isArray(asgData) ? asgData : []);
+      setSubmissions(Array.isArray(subData) ? subData : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load Academy operations data');
+    } finally {
+      setLoadingOps(false);
+    }
+  }, []);
+
+  const handleManualEnroll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetCourseId = enrollCourseId || courses[0]?._id;
+    if (!targetCourseId || !enrollUserId.trim()) return;
+    setEnrollingStudent(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/enrollments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          courseId: targetCourseId,
+          clerkUserId: enrollUserId.trim(),
+          paymentRef: 'admin-enrolled',
+        }),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to enroll student'));
+        return;
+      }
+      setEnrollUserId('');
+      await fetchEnrollments();
+    } catch {
+      setError('Network error while enrolling student.');
+    } finally {
+      setEnrollingStudent(false);
+    }
+  };
+
   useEffect(() => {
     const load = async () => {
       await fetchCourses();
@@ -153,8 +222,13 @@ export default function CoursesManager() {
         await fetchEnrollments();
       };
       void loadLearners();
+    } else if (activeTab === 'lectures' || activeTab === 'assignments') {
+      const loadOps = async () => {
+        await fetchAcademyOps();
+      };
+      void loadOps();
     }
-  }, [activeTab, fetchEnrollments]);
+  }, [activeTab, fetchEnrollments, fetchAcademyOps]);
 
   const addModule = () => {
     setForm((current) => ({
@@ -385,7 +459,7 @@ export default function CoursesManager() {
 
       {/* Tabs + Action */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+        <div className="inline-flex flex-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
           <button
             type="button"
             onClick={() => setActiveTab('courses')}
@@ -396,7 +470,31 @@ export default function CoursesManager() {
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
-            Courses ({courses.length})
+            Courses &amp; Pricing ({courses.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('lectures')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+              activeTab === 'lectures'
+                ? 'bg-[var(--bg-elevated)] text-[var(--accent)] shadow-xs'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Video className="h-3.5 w-3.5" />
+            Panopto &amp; Lectures ({lectures.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('assignments')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+              activeTab === 'assignments'
+                ? 'bg-[var(--bg-elevated)] text-[var(--accent)] shadow-xs'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <ClipboardCheck className="h-3.5 w-3.5" />
+            Assignments &amp; Grading ({assignments.length})
           </button>
           <button
             type="button"
@@ -408,7 +506,7 @@ export default function CoursesManager() {
             }`}
           >
             <Users className="h-3.5 w-3.5" />
-            Enrolled Learners ({enrollments.length})
+            Students ({enrollments.length})
           </button>
         </div>
 
@@ -892,73 +990,127 @@ export default function CoursesManager() {
             ))}
           </div>
         )
+      ) : activeTab === 'lectures' ? (
+        <PanoptoLecturesPanel
+          courses={courses.map((c) => ({ _id: c._id, title: c.title }))}
+          lectures={lectures}
+          loading={loadingOps}
+          onReload={fetchAcademyOps}
+          onError={setError}
+        />
+      ) : activeTab === 'assignments' ? (
+        <AssignmentsAndGradingPanel
+          courses={courses.map((c) => ({ _id: c._id, title: c.title }))}
+          assignments={assignments}
+          submissions={submissions}
+          loading={loadingOps}
+          onReload={fetchAcademyOps}
+          onError={setError}
+        />
       ) : loadingLearners ? (
         <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
           Loading enrolled learners...
         </div>
-      ) : enrollments.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          No learner enrollments yet.
-        </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
-              <tr>
-                <th className="px-4 py-3">Learner ID</th>
-                <th className="px-4 py-3">Course</th>
-                <th className="px-4 py-3">Progress</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Certificate</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {enrollments.map((row) => {
-                const courseTitle =
-                  typeof row.courseId === 'object' && row.courseId?.title
-                    ? row.courseId.title
-                    : String(row.courseId || 'Unknown course');
-                return (
-                  <tr key={row._id}>
-                    <td className="px-4 py-3 font-mono text-xs text-[var(--ink-secondary)]">
-                      {row.clerkUserId}
-                    </td>
-                    <td className="px-4 py-3 font-medium text-[var(--ink-primary)]">
-                      {courseTitle}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--bg-surface)]">
-                          <div
-                            className="h-full bg-[var(--accent)]"
-                            style={{ width: `${row.progressPercent}%` }}
-                          />
-                        </div>
-                        <span className="font-mono text-xs text-[var(--ink-muted)]">
-                          {row.progressPercent}%
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
-                        {row.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
-                      {row.certificateId ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-500">
-                          <Award className="h-3.5 w-3.5" />
-                          {row.certificateId}
-                        </span>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
+        <div className="space-y-5">
+          {courses.length > 0 && (
+            <form
+              onSubmit={handleManualEnroll}
+              className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-12"
+            >
+              <select
+                aria-label="Course to enroll student into"
+                className={`${INPUT_CLASS} sm:col-span-5`}
+                value={enrollCourseId || courses[0]?._id || ''}
+                onChange={(e) => setEnrollCourseId(e.target.value)}
+              >
+                {courses.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+              <input
+                className={`${INPUT_CLASS} sm:col-span-4`}
+                placeholder="Student Clerk User ID (user_...)"
+                value={enrollUserId}
+                onChange={(e) => setEnrollUserId(e.target.value)}
+                required
+              />
+              <button
+                type="submit"
+                disabled={enrollingStudent}
+                className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 sm:col-span-3"
+              >
+                {enrollingStudent ? 'Enrolling...' : '+ Enroll Student'}
+              </button>
+            </form>
+          )}
+          {enrollments.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+              No learner enrollments yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                  <tr>
+                    <th className="px-4 py-3">Learner ID</th>
+                    <th className="px-4 py-3">Course</th>
+                    <th className="px-4 py-3">Progress</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Certificate</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {enrollments.map((row) => {
+                    const courseTitle =
+                      typeof row.courseId === 'object' && row.courseId?.title
+                        ? row.courseId.title
+                        : String(row.courseId || 'Unknown course');
+                    return (
+                      <tr key={row._id}>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--ink-secondary)]">
+                          {row.clerkUserId}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-[var(--ink-primary)]">
+                          {courseTitle}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                              <div
+                                className="h-full bg-[var(--accent)]"
+                                style={{ width: `${row.progressPercent}%` }}
+                              />
+                            </div>
+                            <span className="font-mono text-xs text-[var(--ink-muted)]">
+                              {row.progressPercent}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
+                          {row.certificateId ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-500">
+                              <Award className="h-3.5 w-3.5" />
+                              {row.certificateId}
+                            </span>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>

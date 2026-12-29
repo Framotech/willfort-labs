@@ -93,14 +93,14 @@ export default function Navbar() {
             <Link
               href="/academy/portal"
               aria-label="Academy Student Portal"
-              title="Student Portal"
-              className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+              className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                 academyActive
-                  ? 'bg-[var(--bg-surface)] text-[var(--accent)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
               }`}
             >
               <UserOutlineIcon />
+              <span>Student Portal</span>
             </Link>
           </div>
         </nav>

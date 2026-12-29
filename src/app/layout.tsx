@@ -1,20 +1,27 @@
 import type { Metadata } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { DM_Sans, Inter, JetBrains_Mono } from 'next/font/google';
 import { THEME_STORAGE_KEY, ThemeProvider } from '@/components/shared/ThemeProvider';
 import { getPublicAppUrl } from '@/lib/env';
 import './globals.css';
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--sans',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--display',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '700'],
+  weight: ['400', '500', '600'],
   variable: '--mono',
   display: 'swap',
 });
@@ -44,7 +51,7 @@ export const metadata: Metadata = {
     template: '%s | Willfort Labs',
   },
   description:
-    'Multidisciplinary technology and applied research firm building production systems, scientific tools, and Willfort Academy engineering tracks.',
+    'An applied research, healthcare innovation, and learning institution building practical solutions, original studies, and Willfort Academy programs.',
   icons: {
     icon: '/icon.png',
     shortcut: '/icon.png',
@@ -53,7 +60,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Willfort Labs | Applied Research, Solutions & Academy',
     description:
-      'Multidisciplinary technology and applied research firm building production systems, scientific tools, and Willfort Academy engineering tracks.',
+      'An applied research, healthcare innovation, and learning institution building practical solutions, original studies, and Willfort Academy programs.',
     images: [
       {
         url: '/logo.png',
@@ -67,17 +74,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider signInUrl="/admin/sign-in" afterSignOutUrl="/">
+    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
       <html
         lang="en"
         data-theme="light"
-        className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+        className={`${inter.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
         suppressHydrationWarning
       >
         <head>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         </head>
-        <body className="antialiased">
+        <body className="font-sans antialiased">
           <ThemeProvider>{children}</ThemeProvider>
         </body>
       </html>

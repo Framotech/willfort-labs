@@ -132,12 +132,12 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 <span>Willfort Academy</span>
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-                Six Structured Engineering &amp; Enterprise Tracks
+                Six Structured Learning &amp; Leadership Tracks
               </h2>
             </div>
             <Link
@@ -160,8 +160,8 @@ export default function Home() {
                 className="group flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-4 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]/60"
               >
                 <div className="flex items-center gap-3.5">
-                  <span className="font-mono text-xs font-bold text-[var(--accent)]">
-                    {String(idx + 1).padStart(2, '0')}
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-tint)] text-xs font-semibold text-[var(--accent)]">
+                    {idx + 1}
                   </span>
                   <span className="text-[15px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
                     {track}

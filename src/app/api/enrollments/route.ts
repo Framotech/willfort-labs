@@ -66,8 +66,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const isStaff = CONTENT_STAFF_ROLES.includes(authCheck.data.role);
+    const targetUserId =
+      isStaff && parsed.data.clerkUserId?.trim()
+        ? parsed.data.clerkUserId.trim()
+        : authCheck.data.userId;
+
     const existing = await Enrollment.findOne({
-      clerkUserId: authCheck.data.userId,
+      clerkUserId: targetUserId,
       courseId: parsed.data.courseId,
     }).lean();
 
@@ -76,7 +82,7 @@ export async function POST(req: NextRequest) {
     }
 
     const enrollment = await Enrollment.create({
-      clerkUserId: authCheck.data.userId,
+      clerkUserId: targetUserId,
       courseId: parsed.data.courseId,
       status: 'active',
       paymentRef: parsed.data.paymentRef,

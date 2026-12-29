@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Sign In | Willfort Labs',
+  title: 'Student Sign In | Willfort Academy',
   robots: {
     index: false,
     follow: false,
