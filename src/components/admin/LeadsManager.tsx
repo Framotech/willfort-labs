@@ -1,290 +1,313 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { Building2, Mail, Trash2 } from 'lucide-react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
+import {
+  DEAL_STAGES,
+  INQUIRY_TYPES,
+  type DealStage,
+  type InquiryType,
+} from '@/lib/domain-constants';
 
 interface Lead {
   _id: string;
   name: string;
   email: string;
+  organization?: string;
+  inquiryType?: InquiryType;
+  stage?: DealStage;
+  source?: string;
   subject: string;
   message: string;
-  status: string;
+  status: 'new' | 'read' | 'replied' | 'archived';
   createdAt: string;
 }
-
-const statusColors: Record<string, string> = {
-  new: 'var(--green)',
-  read: 'var(--blue)',
-  replied: '#9945FF',
-  archived: 'var(--text3)',
-};
 
 export default function LeadsManager() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Lead | null>(null);
+  const [filterType, setFilterType] = useState<string>('all');
+  const [filterStage, setFilterStage] = useState<string>('all');
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/leads');
-    const data = await res.json();
-    setLeads(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/leads');
+      const data = await parseApiJson<Lead[]>(res, 'Failed to load leads');
+      const list = Array.isArray(data) ? data : [];
+      setLeads(list);
+      setSelected((prev) => (prev ? (list.find((l) => l._id === prev._id) ?? null) : null));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load leads');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    const loadLeads = async () => {
+    const load = async () => {
       await fetchLeads();
     };
-    loadLeads();
+    void load();
   }, [fetchLeads]);
 
-  const updateStatus = async (id: string, status: string) => {
-    await fetch(`/api/leads/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-    fetchLeads();
+  const updateLead = async (id: string, patch: Partial<Pick<Lead, 'status' | 'stage'>>) => {
+    setError(null);
+    try {
+      const res = await fetch(`/api/leads/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to update lead'));
+        return;
+      }
+      await fetchLeads();
+    } catch {
+      setError('Network error while updating lead.');
+    }
   };
 
   const deleteLead = async (id: string) => {
-    if (!confirm('Delete this lead?')) return;
-    await fetch(`/api/leads/${id}`, { method: 'DELETE' });
-    setSelected(null);
-    fetchLeads();
+    if (!confirm('Delete this inquiry from Partner CRM?')) return;
+    setError(null);
+    try {
+      const res = await fetch(`/api/leads/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete lead'));
+        return;
+      }
+      setSelected(null);
+      await fetchLeads();
+    } catch {
+      setError('Network error while deleting lead.');
+    }
   };
 
-  return (
-    <div
-      className="admin-page-pad admin-leads-grid"
-      style={{
-        padding: '2rem',
-        display: 'grid',
-        gridTemplateColumns: '1fr 1.5fr',
-        gap: '1.5rem',
-        alignItems: 'start',
-      }}
-    >
-      {/* Leads list */}
-      <div>
-        <div
-          style={{
-            fontFamily: 'var(--mono)',
-            fontSize: '0.65rem',
-            color: 'var(--text3)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.15em',
-            marginBottom: '1rem',
-          }}
-        >
-          {leads.length} submissions
-        </div>
+  const filteredLeads = leads.filter((lead) => {
+    if (filterType !== 'all' && (lead.inquiryType || 'general') !== filterType) return false;
+    if (filterStage !== 'all' && (lead.stage || 'new') !== filterStage) return false;
+    return true;
+  });
 
-        {loading ? (
-          <div
-            style={{
-              fontFamily: 'var(--mono)',
-              color: 'var(--text3)',
-              padding: '2rem',
-              textAlign: 'center',
-            }}
+  return (
+    <div className="space-y-5 p-6 lg:p-8">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="font-mono text-xs text-[var(--ink-muted)]">
+          Showing {filteredLeads.length} of {leads.length} inquiries
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select
+            aria-label="Filter by inquiry type"
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--ink-primary)]"
           >
-            Loading leads...
-          </div>
-        ) : leads.length === 0 ? (
-          <div
-            style={{
-              background: 'var(--bg2)',
-              border: '1px solid var(--border)',
-              borderRadius: '12px',
-              padding: '3rem',
-              textAlign: 'center',
-              fontFamily: 'var(--mono)',
-              color: 'var(--text3)',
-            }}
-          >
-            No leads yet.
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {leads.map((lead) => (
-              <div
-                key={lead._id}
-                onClick={() => setSelected(lead)}
-                style={{
-                  background: selected?._id === lead._id ? 'var(--green-dim)' : 'var(--bg2)',
-                  border: `1px solid ${selected?._id === lead._id ? 'var(--border-green)' : 'var(--border)'}`,
-                  borderRadius: '10px',
-                  padding: '1rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <div
-                  style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}
-                >
-                  <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{lead.name}</div>
-                  <span
-                    style={{
-                      fontFamily: 'var(--mono)',
-                      fontSize: '0.58rem',
-                      padding: '2px 7px',
-                      borderRadius: '4px',
-                      color: statusColors[lead.status],
-                      background: `${statusColors[lead.status]}15`,
-                      border: `1px solid ${statusColors[lead.status]}30`,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {lead.status}
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text3)', marginBottom: '2px' }}>
-                  {lead.email}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text2)' }}>
-                  {lead.subject || 'No subject'}
-                </div>
-              </div>
+            <option value="all">All Inquiry Tracks</option>
+            {INQUIRY_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
             ))}
-          </div>
-        )}
+          </select>
+          <select
+            aria-label="Filter by deal stage"
+            value={filterStage}
+            onChange={(e) => setFilterStage(e.target.value)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+          >
+            <option value="all">All Deal Stages</option>
+            {DEAL_STAGES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* Lead detail */}
-      <div
-        style={{
-          background: 'var(--bg2)',
-          border: '1px solid var(--border)',
-          borderRadius: '12px',
-          padding: '1.5rem',
-          position: 'sticky',
-          top: '1rem',
-        }}
-      >
-        {!selected ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '3rem',
-              fontFamily: 'var(--mono)',
-              color: 'var(--text3)',
-            }}
-          >
-            Select a lead to view details
-          </div>
-        ) : (
-          <>
-            <div
-              style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}
-            >
-              <div>
-                <h3 style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '4px' }}>
-                  {selected.name}
-                </h3>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text3)' }}>{selected.email}</div>
-              </div>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Leads List */}
+        <div className="space-y-2.5 lg:col-span-5">
+          {loading ? (
+            <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+              Loading Partner CRM...
+            </div>
+          ) : filteredLeads.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center font-mono text-xs text-[var(--ink-muted)]">
+              No matching inquiries.
+            </div>
+          ) : (
+            filteredLeads.map((lead) => {
+              const isSelected = selected?._id === lead._id;
+              return (
                 <button
-                  onClick={() => deleteLead(selected._id)}
-                  style={{
-                    padding: '6px 12px',
-                    background: 'rgba(239,68,68,0.1)',
-                    border: '1px solid rgba(239,68,68,0.2)',
-                    borderRadius: '6px',
-                    color: '#ef4444',
-                    cursor: 'pointer',
-                    fontSize: '0.8rem',
-                    fontFamily: 'var(--sans)',
-                  }}
+                  key={lead._id}
+                  type="button"
+                  onClick={() => setSelected(lead)}
+                  className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-colors ${
+                    isSelected
+                      ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-green)]'
+                  }`}
                 >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="truncate font-semibold text-[var(--ink-primary)]">
+                      {lead.name}
+                    </div>
+                    <span className="shrink-0 rounded bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                      {lead.stage || lead.status}
+                    </span>
+                  </div>
+                  {lead.organization && (
+                    <div className="mt-0.5 flex items-center gap-1 text-xs text-[var(--ink-secondary)]">
+                      <Building2 className="h-3 w-3 text-[var(--ink-muted)]" />
+                      {lead.organization}
+                    </div>
+                  )}
+                  <div className="mt-1 truncate text-xs text-[var(--ink-muted)]">
+                    {lead.subject || lead.email}
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-[var(--ink-muted)] uppercase">
+                    <span>{lead.inquiryType || 'general'}</span>
+                    <span>&middot;</span>
+                    <span>{lead.status}</span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Lead Detail Panel */}
+        <div className="sticky top-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 lg:col-span-7">
+          {!selected ? (
+            <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
+              Select an inquiry to inspect details and update pipeline stage.
+            </div>
+          ) : (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+                <div>
+                  <h3 className="text-lg font-bold text-[var(--ink-primary)]">{selected.name}</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--ink-muted)]">
+                    <a
+                      href={`mailto:${selected.email}`}
+                      className="inline-flex items-center gap-1 text-[var(--accent)] no-underline hover:underline"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      {selected.email}
+                    </a>
+                    {selected.organization && (
+                      <span className="inline-flex items-center gap-1">
+                        <Building2 className="h-3.5 w-3.5" />
+                        {selected.organization}
+                      </span>
+                    )}
+                    <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                      {selected.inquiryType || 'general'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteLead(selected._id)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
                   Delete
                 </button>
               </div>
-            </div>
 
-            {selected.subject && (
-              <div style={{ marginBottom: '1rem' }}>
-                <div
-                  style={{
-                    fontFamily: 'var(--mono)',
-                    fontSize: '0.62rem',
-                    color: 'var(--text3)',
-                    marginBottom: '4px',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  Subject
+              {selected.subject && (
+                <div>
+                  <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                    Subject
+                  </div>
+                  <div className="text-sm font-medium text-[var(--ink-primary)]">
+                    {selected.subject}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--text)' }}>{selected.subject}</div>
-              </div>
-            )}
+              )}
 
-            <div style={{ marginBottom: '1.5rem' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--mono)',
-                  fontSize: '0.62rem',
-                  color: 'var(--text3)',
-                  marginBottom: '8px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Message
+              <div>
+                <div className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                  Inquiry Brief
+                </div>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed whitespace-pre-wrap text-[var(--ink-secondary)]">
+                  {selected.message}
+                </div>
               </div>
-              <div
-                style={{
-                  fontSize: '0.9rem',
-                  color: 'var(--text2)',
-                  lineHeight: 1.7,
-                  background: 'var(--bg3)',
-                  padding: '1rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                {selected.message}
+
+              {/* Pipeline Stage */}
+              <div>
+                <div className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                  Deal Stage
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {DEAL_STAGES.map((stage) => {
+                    const active = (selected.stage || 'new') === stage;
+                    return (
+                      <button
+                        key={stage}
+                        type="button"
+                        onClick={() => updateLead(selected._id, { stage })}
+                        className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs uppercase transition-colors ${
+                          active
+                            ? 'border-[var(--accent)] bg-[var(--accent-tint)] font-semibold text-[var(--accent)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {stage}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Inbox Status */}
+              <div>
+                <div className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                  Inbox Status
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(['new', 'read', 'replied', 'archived'] as const).map((status) => {
+                    const active = selected.status === status;
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => updateLead(selected._id, { status })}
+                        className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs uppercase transition-colors ${
+                          active
+                            ? 'border-[var(--accent)] bg-[var(--accent)] font-semibold text-white'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {status}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-
-            <div>
-              <div
-                style={{
-                  fontFamily: 'var(--mono)',
-                  fontSize: '0.62rem',
-                  color: 'var(--text3)',
-                  marginBottom: '8px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Update Status
-              </div>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                {['new', 'read', 'replied', 'archived'].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => updateStatus(selected._id, s)}
-                    style={{
-                      padding: '7px 14px',
-                      background: selected.status === s ? `${statusColors[s]}20` : 'var(--bg3)',
-                      border: `1px solid ${selected.status === s ? statusColors[s] : 'var(--border)'}`,
-                      borderRadius: '6px',
-                      color: selected.status === s ? statusColors[s] : 'var(--text2)',
-                      cursor: 'pointer',
-                      fontSize: '0.8rem',
-                      fontFamily: 'var(--mono)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                    }}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

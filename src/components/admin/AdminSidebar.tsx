@@ -1,235 +1,246 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserButton, useUser } from '@clerk/nextjs';
+import {
+  BookOpen,
+  Briefcase,
+  CalendarDays,
+  DollarSign,
+  ExternalLink,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Inbox,
+  Layers,
+  LayoutDashboard,
+  Menu,
+  Palette,
+  Settings,
+  Star,
+  Users,
+  Video,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import type { AppRole } from '@/lib/domain-constants';
 
-const navGroups = [
+interface NavItem {
+  label: string;
+  href: string;
+  Icon: LucideIcon;
+  roles: readonly AppRole[];
+}
+
+interface NavGroup {
+  label: string;
+  items: readonly NavItem[];
+}
+
+const ALL_STAFF: readonly AppRole[] = ['founder_admin', 'team_member', 'instructor'];
+const OPS_ONLY: readonly AppRole[] = ['founder_admin', 'team_member'];
+const FOUNDER_ONLY: readonly AppRole[] = ['founder_admin'];
+
+const NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: 'Overview',
-    items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: '⚡' }],
-  },
-  {
-    label: 'Content',
+    label: 'Command',
     items: [
-      { label: 'Projects', href: '/admin/projects', icon: '🐳' },
-      { label: 'Studio', href: '/admin/studio', icon: '🎨' },
-      { label: 'Blog Posts', href: '/admin/blog', icon: '📝' },
-      { label: 'Skills', href: '/admin/skills', icon: '🛠️' },
-      { label: 'Experience', href: '/admin/experience', icon: '📅' },
-      { label: 'Videos', href: '/admin/videos', icon: '🎥' },
-      { label: 'Courses', href: '/admin/courses', icon: '🎓' },
-      { label: 'CV Builder', href: '/admin/cv-builder', icon: '📄' },
-      { label: 'Testimonials', href: '/admin/testimonials', icon: '⭐' },
-      { label: 'Revenue OS', href: '/admin/revenue', icon: '💰' },
+      {
+        label: 'Command Center',
+        href: '/admin/dashboard',
+        Icon: LayoutDashboard,
+        roles: ALL_STAFF,
+      },
     ],
   },
   {
-    label: 'Data',
-    items: [{ label: 'Leads / CRM', href: '/admin/leads', icon: '📬' }],
+    label: 'R&D & Solutions',
+    items: [
+      { label: 'Projects & R&D OS', href: '/admin/projects', Icon: Layers, roles: OPS_ONLY },
+      { label: 'Research & Posts', href: '/admin/blog', Icon: FlaskConical, roles: ALL_STAFF },
+      { label: 'Studio Showcase', href: '/admin/studio', Icon: Palette, roles: OPS_ONLY },
+      { label: 'Events & Labs', href: '/admin/events', Icon: CalendarDays, roles: ALL_STAFF },
+    ],
   },
   {
-    label: 'System',
-    items: [{ label: 'Settings', href: '/admin/settings', icon: '⚙️' }],
+    label: 'Willfort Academy OS',
+    items: [
+      { label: 'Courses & LMS', href: '/admin/courses', Icon: BookOpen, roles: ALL_STAFF },
+      { label: 'Video Library', href: '/admin/videos', Icon: Video, roles: ALL_STAFF },
+    ],
+  },
+  {
+    label: 'Firm Operations',
+    items: [
+      { label: 'Partner CRM', href: '/admin/leads', Icon: Inbox, roles: OPS_ONLY },
+      { label: 'Revenue OS', href: '/admin/revenue', Icon: DollarSign, roles: FOUNDER_ONLY },
+      { label: 'Team & RBAC', href: '/admin/team', Icon: Users, roles: FOUNDER_ONLY },
+      { label: 'Testimonials', href: '/admin/testimonials', Icon: Star, roles: OPS_ONLY },
+      { label: 'Capabilities', href: '/admin/skills', Icon: Wrench, roles: OPS_ONLY },
+      { label: 'Track Record', href: '/admin/experience', Icon: Briefcase, roles: OPS_ONLY },
+      { label: 'Founder Dossier', href: '/admin/cv-builder', Icon: FileText, roles: FOUNDER_ONLY },
+      { label: 'Firm Settings', href: '/admin/settings', Icon: Settings, roles: FOUNDER_ONLY },
+    ],
   },
 ];
 
-export default function AdminSidebar() {
+const ROLE_LABELS: Record<AppRole, string> = {
+  founder_admin: 'Founder Admin',
+  team_member: 'Team Member',
+  instructor: 'Instructor',
+  student: 'Student',
+};
+
+export default function AdminSidebar({ role = 'founder_admin' }: { role?: AppRole }) {
   const pathname = usePathname();
   const { user } = useUser();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  return (
-    <aside
-      className="admin-sidebar"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        bottom: 0,
-        width: '260px',
-        background: 'var(--bg2)',
-        borderRight: '1px solid var(--border)',
-        display: 'flex',
-        flexDirection: 'column',
-        zIndex: 50,
-        overflowY: 'auto',
-      }}
-    >
-      {/* Logo */}
-      <div
-        className="admin-sidebar__brand"
-        style={{
-          padding: '1.25rem 1.5rem',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-        }}
-      >
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            background: 'var(--green)',
-            borderRadius: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.7rem',
-            fontWeight: 700,
-            color: '#000',
-            flexShrink: 0,
-          }}
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0);
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-[var(--bg-elevated)]">
+      {/* Brand */}
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
+        <Link href="/admin/dashboard" className="flex items-center gap-3 no-underline">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-bold tracking-tight text-white shadow-xs">
+            WL
+          </div>
+          <div>
+            <div className="font-mono text-sm font-bold tracking-tight text-[var(--ink-primary)]">
+              DevOS <span className="text-[var(--accent)]">Pro</span>
+            </div>
+            <div className="font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+              Willfort Labs OS
+            </div>
+          </div>
+        </Link>
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setMobileOpen(false)}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] lg:hidden"
         >
-          FR
-        </div>
-        <div>
-          <div
-            style={{
-              fontFamily: 'var(--mono)',
-              fontSize: '0.8rem',
-              color: 'var(--text)',
-              fontWeight: 600,
-            }}
-          >
-            framo<span style={{ color: 'var(--green)' }}>.</span>dev
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--mono)',
-              fontSize: '0.6rem',
-              color: 'var(--text3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-            }}
-          >
-            Admin OS
-          </div>
-        </div>
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
-      {/* Status */}
-      <div
-        className="admin-sidebar__status"
-        style={{
-          padding: '0.75rem 1.5rem',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontFamily: 'var(--mono)',
-          fontSize: '0.65rem',
-          color: 'var(--text3)',
-        }}
-      >
-        <span
-          style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            background: 'var(--green)',
-            boxShadow: '0 0 6px var(--green)',
-            animation: 'pulse 2s infinite',
-          }}
-        />
-        ALL SYSTEMS OPERATIONAL
+      {/* System status */}
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-2.5 font-mono text-[10px] tracking-[0.12em] text-[var(--ink-muted)] uppercase">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+          Systems Operational
+        </span>
+        <span className="rounded bg-[var(--accent-tint)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--accent)]">
+          v2
+        </span>
       </div>
 
-      {/* Nav */}
-      <nav className="admin-sidebar__nav" style={{ flex: 1, padding: '1rem 0' }}>
-        {navGroups.map((group) => (
-          <div
-            className="admin-sidebar__group"
-            key={group.label}
-            style={{ marginBottom: '0.5rem' }}
-          >
-            <div
-              className="admin-sidebar__label"
-              style={{
-                padding: '0.5rem 1.5rem',
-                fontFamily: 'var(--mono)',
-                fontSize: '0.6rem',
-                color: 'var(--text3)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.15em',
-              }}
-            >
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="DevOS Pro navigation">
+        {visibleGroups.map((group) => (
+          <div key={group.label} className="mb-5">
+            <div className="px-3 pb-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--ink-muted)] uppercase">
               {group.label}
             </div>
-            {group.items.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="admin-sidebar__link"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '8px 1.5rem',
-                    margin: '1px 0.5rem',
-                    borderRadius: '8px',
-                    textDecoration: 'none',
-                    fontSize: '0.88rem',
-                    fontWeight: active ? 600 : 400,
-                    color: active ? 'var(--green)' : 'var(--text2)',
-                    background: active ? 'var(--green-dim)' : 'transparent',
-                    border: active ? '1px solid var(--border-green)' : '1px solid transparent',
-                    transition: 'all 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!active) {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.background = 'var(--bg3)';
-                      el.style.color = 'var(--text)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!active) {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.background = 'transparent';
-                      el.style.color = 'var(--text2)';
-                    }
-                  }}
-                >
-                  <span style={{ fontSize: '1rem' }}>{item.icon}</span>
-                  {item.label}
-                </Link>
-              );
-            })}
+            <div className="space-y-0.5">
+              {group.items.map(({ label, href, Icon }) => {
+                const active = pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium no-underline transition-colors ${
+                      active
+                        ? 'border border-[var(--border-green)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                        : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         ))}
+
+        {/* Quick surface switches */}
+        <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
+          <div className="px-3 pb-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+            Surfaces
+          </div>
+          <div className="space-y-0.5">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink-muted)] no-underline transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Willfort Labs Public
+            </Link>
+            <Link
+              href="/academy/portal"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink-muted)] no-underline transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
+            >
+              <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+              Student LMS Portal
+            </Link>
+          </div>
+        </div>
       </nav>
 
-      {/* User */}
-      <div
-        className="admin-sidebar__user"
-        style={{
-          padding: '1rem 1.5rem',
-          borderTop: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-        }}
-      >
+      {/* Operator profile */}
+      <div className="flex items-center gap-3 border-t border-[var(--border-subtle)] px-5 py-3.5">
         <UserButton />
-        <div>
-          <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)' }}>
-            {user?.firstName ?? 'Francis'} {user?.lastName ?? 'Amoako'}
+        <div className="min-w-0">
+          <div className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+            {user?.fullName ||
+              `${user?.firstName ?? 'Francis'} ${user?.lastName ?? 'Amoako'}`.trim()}
           </div>
-          <div
-            style={{
-              fontFamily: 'var(--mono)',
-              fontSize: '0.62rem',
-              color: 'var(--text3)',
-              textTransform: 'uppercase',
-            }}
-          >
-            Administrator
+          <div className="font-mono text-[10px] tracking-[0.1em] text-[var(--accent)] uppercase">
+            {ROLE_LABELS[role]}
           </div>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Mobile toggle button */}
+      <button
+        type="button"
+        aria-label="Open DevOS Pro navigation"
+        onClick={() => setMobileOpen(true)}
+        className="fixed bottom-5 left-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] shadow-lg lg:hidden"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+
+      {/* Mobile overlay drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-[268px] border-r border-[var(--border-subtle)] shadow-2xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop fixed sidebar */}
+      <aside className="fixed top-0 bottom-0 left-0 z-40 hidden w-[268px] border-r border-[var(--border-subtle)] lg:block">
+        {sidebarContent}
+      </aside>
+    </>
   );
 }

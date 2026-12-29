@@ -5,6 +5,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import { CONTENT_STAFF_ROLES, requireRole } from '@/lib/rbac';
 
 export const metadata: Metadata = {
+  title: 'DevOS Pro · Willfort Labs',
   robots: {
     index: false,
     follow: false,
@@ -12,35 +13,19 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  let role: 'founder_admin' | 'team_member' | 'instructor' | 'student' = 'student';
   try {
-    await requireRole(CONTENT_STAFF_ROLES);
+    const ctx = await requireRole(CONTENT_STAFF_ROLES);
+    role = ctx.role;
   } catch {
     const { userId } = await auth();
     redirect(userId ? '/' : '/admin/sign-in');
   }
 
   return (
-    <div
-      className="admin-shell"
-      style={{
-        display: 'flex',
-        minHeight: '100vh',
-        background: 'var(--bg)',
-      }}
-    >
-      <AdminSidebar />
-      <div
-        className="admin-main"
-        style={{
-          flex: 1,
-          marginLeft: '260px',
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {children}
-      </div>
+    <div className="admin-shell flex min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <AdminSidebar role={role} />
+      <div className="admin-main flex min-h-screen flex-1 flex-col lg:ml-[268px]">{children}</div>
     </div>
   );
 }

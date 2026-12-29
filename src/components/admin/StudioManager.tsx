@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import AdminMediaUpload from '@/components/admin/AdminMediaUpload';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface StudioItem {
   _id: string;
@@ -33,6 +34,7 @@ const categoryColors: Record<string, string> = {
 export default function StudioManager() {
   const [items, setItems] = useState<StudioItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<StudioItem | null>(null);
   const [form, setForm] = useState({
@@ -53,10 +55,16 @@ export default function StudioManager() {
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/studio');
-    const data = await res.json();
-    setItems(Array.isArray(data) ? data : []);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/studio');
+      const data = await parseApiJson<StudioItem[]>(res, 'Failed to load studio items');
+      setItems(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load studio items');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -68,6 +76,7 @@ export default function StudioManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const payload = {
       ...form,
       tools: form.tools
@@ -81,21 +90,38 @@ export default function StudioManager() {
     };
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `/api/studio/${editing._id}` : '/api/studio';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchItems();
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save studio work'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      resetForm();
+      await fetchItems();
+    } catch {
+      setError('Network error while saving studio work.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this piece?')) return;
-    await fetch(`/api/studio/${id}`, { method: 'DELETE' });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch(`/api/studio/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete studio work'));
+        return;
+      }
+      await fetchItems();
+    } catch {
+      setError('Network error while deleting studio work.');
+    }
   };
 
   const handleEdit = (item: StudioItem) => {
@@ -159,6 +185,14 @@ export default function StudioManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {items.length} pieces · {items.filter((i) => i.published).length} published
