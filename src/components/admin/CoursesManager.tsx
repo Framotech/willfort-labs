@@ -1,7 +1,29 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { Award, BookOpen, Plus, Trash2, Users, X } from 'lucide-react';
 import AdminMediaUpload from '@/components/admin/AdminMediaUpload';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
+import {
+  ACADEMY_TRACKS,
+  ENROLLMENT_MODES,
+  type AcademyTrack,
+  type EnrollmentMode,
+} from '@/lib/domain-constants';
+
+interface CourseLesson {
+  id: string;
+  title: string;
+  videoUrl: string;
+  content: string;
+  duration: string;
+  isPreview: boolean;
+}
+
+interface CourseModule {
+  title: string;
+  lessons: CourseLesson[];
+}
 
 interface Course {
   _id: string;
@@ -10,66 +32,236 @@ interface Course {
   thumbnail: string;
   bannerImage: string;
   price: number;
+  currency?: string;
   link: string;
   instructor: string;
   category: string;
+  track?: AcademyTrack;
+  enrollmentMode?: EnrollmentMode;
   introVideoUrl: string;
-  enrollmentStatus: string;
+  enrollmentStatus: 'open' | 'waitlist' | 'closed';
   curriculum: string[];
   lessons: string[];
+  modules?: CourseModule[];
+  outcomes?: string[];
   techStack: string[];
   description: string;
   duration: string;
-  level: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
   published: boolean;
   tags: string[];
 }
 
+interface EnrollmentRow {
+  _id: string;
+  clerkUserId: string;
+  status: string;
+  progressPercent: number;
+  completedLessonIds: string[];
+  certificateId?: string;
+  createdAt?: string;
+  courseId?: { _id?: string; title?: string; slug?: string; track?: string } | string;
+}
+
+const INPUT_CLASS =
+  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS =
+  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+
+const emptyForm = () => ({
+  title: '',
+  slug: '',
+  thumbnail: '',
+  bannerImage: '',
+  price: 0,
+  currency: 'USD',
+  link: '',
+  instructor: 'Francis Amoako',
+  category: 'Development',
+  track: 'Software Development' as AcademyTrack,
+  enrollmentMode: 'native' as EnrollmentMode,
+  introVideoUrl: '',
+  enrollmentStatus: 'open' as 'open' | 'waitlist' | 'closed',
+  curriculum: '',
+  lessons: '',
+  outcomes: '',
+  techStack: '',
+  description: '',
+  duration: '',
+  level: 'Beginner' as 'Beginner' | 'Intermediate' | 'Advanced',
+  published: false,
+  tags: '',
+  modules: [] as CourseModule[],
+});
+
+const autoSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
 export default function CoursesManager() {
+  const [activeTab, setActiveTab] = useState<'courses' | 'learners'>('courses');
   const [courses, setCourses] = useState<Course[]>([]);
+  const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingLearners, setLoadingLearners] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Course | null>(null);
-  const [form, setForm] = useState({
-    title: '',
-    slug: '',
-    thumbnail: '',
-    bannerImage: '',
-    price: 0,
-    link: '',
-    instructor: 'Framo',
-    category: 'Development',
-    introVideoUrl: '',
-    enrollmentStatus: 'open',
-    curriculum: '',
-    lessons: '',
-    techStack: '',
-    description: '',
-    duration: '',
-    level: 'Beginner',
-    published: false,
-    tags: '',
-  });
+  const [form, setForm] = useState(emptyForm);
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/courses');
-    const data = await res.json();
-    setCourses(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/courses');
+      const data = await parseApiJson<Course[]>(res, 'Failed to load courses');
+      setCourses(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load courses');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const fetchEnrollments = useCallback(async () => {
+    setLoadingLearners(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/enrollments?scope=all');
+      const data = await parseApiJson<EnrollmentRow[]>(res, 'Failed to load learner roster');
+      setEnrollments(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load learner roster');
+    } finally {
+      setLoadingLearners(false);
+    }
   }, []);
 
   useEffect(() => {
-    const loadCourses = async () => {
+    const load = async () => {
       await fetchCourses();
     };
-    loadCourses();
+    void load();
   }, [fetchCourses]);
+
+  useEffect(() => {
+    if (activeTab === 'learners') {
+      const loadLearners = async () => {
+        await fetchEnrollments();
+      };
+      void loadLearners();
+    }
+  }, [activeTab, fetchEnrollments]);
+
+  const addModule = () => {
+    setForm((current) => ({
+      ...current,
+      modules: [
+        ...current.modules,
+        {
+          title: `Module ${current.modules.length + 1}`,
+          lessons: [
+            {
+              id: `m${current.modules.length + 1}-l1`,
+              title: 'Introduction Lesson',
+              videoUrl: '',
+              content: '',
+              duration: '10 min',
+              isPreview: current.modules.length === 0,
+            },
+          ],
+        },
+      ],
+    }));
+  };
+
+  const removeModule = (modIndex: number) => {
+    setForm((current) => ({
+      ...current,
+      modules: current.modules.filter((_, idx) => idx !== modIndex),
+    }));
+  };
+
+  const addLesson = (modIndex: number) => {
+    setForm((current) => ({
+      ...current,
+      modules: current.modules.map((mod, idx) =>
+        idx !== modIndex
+          ? mod
+          : {
+              ...mod,
+              lessons: [
+                ...mod.lessons,
+                {
+                  id: `m${modIndex + 1}-l${mod.lessons.length + 1}-${Date.now().toString().slice(-4)}`,
+                  title: `Lesson ${mod.lessons.length + 1}`,
+                  videoUrl: '',
+                  content: '',
+                  duration: '12 min',
+                  isPreview: false,
+                },
+              ],
+            },
+      ),
+    }));
+  };
+
+  const updateModuleTitle = (modIndex: number, title: string) => {
+    setForm((current) => ({
+      ...current,
+      modules: current.modules.map((mod, idx) => (idx === modIndex ? { ...mod, title } : mod)),
+    }));
+  };
+
+  const updateLesson = (modIndex: number, lessonIndex: number, patch: Partial<CourseLesson>) => {
+    setForm((current) => ({
+      ...current,
+      modules: current.modules.map((mod, mIdx) =>
+        mIdx !== modIndex
+          ? mod
+          : {
+              ...mod,
+              lessons: mod.lessons.map((lesson, lIdx) =>
+                lIdx === lessonIndex ? { ...lesson, ...patch } : lesson,
+              ),
+            },
+      ),
+    }));
+  };
+
+  const removeLesson = (modIndex: number, lessonIndex: number) => {
+    setForm((current) => ({
+      ...current,
+      modules: current.modules.map((mod, mIdx) =>
+        mIdx !== modIndex
+          ? mod
+          : { ...mod, lessons: mod.lessons.filter((_, lIdx) => lIdx !== lessonIndex) },
+      ),
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
+    setError(null);
+
     const payload = {
-      ...form,
+      title: form.title.trim(),
+      slug: (form.slug || autoSlug(form.title)).trim(),
+      thumbnail: form.thumbnail.trim(),
+      bannerImage: form.bannerImage.trim(),
+      price: form.price,
+      currency: form.currency,
+      link: form.link.trim(),
+      instructor: form.instructor.trim(),
+      category: form.category.trim(),
+      track: form.track,
+      enrollmentMode: form.enrollmentMode,
+      introVideoUrl: form.introVideoUrl.trim(),
+      enrollmentStatus: form.enrollmentStatus,
       techStack: form.techStack
         .split(',')
         .map((t) => t.trim())
@@ -86,223 +278,347 @@ export default function CoursesManager() {
         .split('\n')
         .map((t) => t.trim())
         .filter(Boolean),
+      outcomes: form.outcomes
+        .split('\n')
+        .map((t) => t.trim())
+        .filter(Boolean),
+      modules: form.modules
+        .filter((m) => m.title.trim().length > 0)
+        .map((m, mIdx) => ({
+          title: m.title.trim(),
+          lessons: m.lessons
+            .filter((l) => l.title.trim().length > 0)
+            .map((l, lIdx) => ({
+              id: l.id.trim() || `m${mIdx + 1}-l${lIdx + 1}`,
+              title: l.title.trim(),
+              videoUrl: l.videoUrl.trim(),
+              content: l.content,
+              duration: l.duration.trim(),
+              isPreview: Boolean(l.isPreview),
+            })),
+        })),
+      description: form.description.trim(),
+      duration: form.duration.trim(),
+      level: form.level,
+      published: form.published,
     };
-    const method = editing ? 'PUT' : 'POST';
-    const url = editing ? `/api/courses/${editing._id}` : '/api/courses';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchCourses();
+
+    try {
+      const method = editing ? 'PUT' : 'POST';
+      const url = editing ? `/api/courses/${editing._id}` : '/api/courses';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save course'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      setForm(emptyForm());
+      await fetchCourses();
+    } catch {
+      setError('Network error while saving course.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this course?')) return;
-    await fetch(`/api/courses/${id}`, { method: 'DELETE' });
-    fetchCourses();
+    if (!confirm('Delete this Academy course?')) return;
+    setError(null);
+    try {
+      const res = await fetch(`/api/courses/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete course'));
+        return;
+      }
+      await fetchCourses();
+    } catch {
+      setError('Network error while deleting course.');
+    }
   };
 
   const handleEdit = (course: Course) => {
     setEditing(course);
+    setError(null);
     setForm({
       title: course.title,
       slug: course.slug || '',
-      thumbnail: course.thumbnail,
+      thumbnail: course.thumbnail || '',
       bannerImage: course.bannerImage || '',
-      price: course.price,
-      link: course.link,
-      instructor: course.instructor || 'Framo',
+      price: course.price ?? 0,
+      currency: course.currency || 'USD',
+      link: course.link || '',
+      instructor: course.instructor || 'Francis Amoako',
       category: course.category || 'Development',
+      track: course.track || 'Software Development',
+      enrollmentMode: course.enrollmentMode || 'native',
       introVideoUrl: course.introVideoUrl || '',
       enrollmentStatus: course.enrollmentStatus || 'open',
       curriculum: (course.curriculum || []).join('\n'),
       lessons: (course.lessons || []).join('\n'),
-      techStack: course.techStack.join(', '),
-      description: course.description,
-      duration: course.duration,
-      level: course.level,
+      outcomes: (course.outcomes || []).join('\n'),
+      techStack: (course.techStack || []).join(', '),
+      description: course.description || '',
+      duration: course.duration || '',
+      level: course.level || 'Beginner',
       published: course.published,
-      tags: course.tags.join(', '),
+      tags: (course.tags || []).join(', '),
+      modules: course.modules || [],
     });
     setShowForm(true);
   };
 
-  const resetForm = () =>
-    setForm({
-      title: '',
-      slug: '',
-      thumbnail: '',
-      bannerImage: '',
-      price: 0,
-      link: '',
-      instructor: 'Framo',
-      category: 'Development',
-      introVideoUrl: '',
-      enrollmentStatus: 'open',
-      curriculum: '',
-      lessons: '',
-      techStack: '',
-      description: '',
-      duration: '',
-      level: 'Beginner',
-      published: false,
-      tags: '',
-    });
-
-  const autoSlug = (title: string) =>
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-
-  const inputStyle = {
-    width: '100%',
-    padding: '10px 14px',
-    background: 'var(--bg3)',
-    border: '1px solid var(--border)',
-    borderRadius: '8px',
-    color: 'var(--text)',
-    fontSize: '0.88rem',
-    fontFamily: 'var(--sans)',
-    outline: 'none',
-  };
-
-  const labelStyle = {
-    display: 'block' as const,
-    fontFamily: 'var(--mono)',
-    fontSize: '0.62rem',
-    color: 'var(--text3)',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.1em',
-    marginBottom: '6px',
-  };
-
-  const levelColors: Record<string, string> = {
-    Beginner: 'var(--green)',
-    Intermediate: 'var(--blue)',
-    Advanced: '#F0B429',
-  };
-
   return (
-    <div style={{ padding: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-        <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
-          {courses.length} courses · {courses.filter((c) => c.published).length} published
-        </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setEditing(null);
-            setShowForm(true);
-          }}
-          style={{
-            padding: '10px 20px',
-            background: 'var(--green)',
-            color: '#000',
-            fontWeight: 700,
-            fontSize: '0.88rem',
-            borderRadius: '8px',
-            border: 'none',
-            cursor: 'pointer',
-            fontFamily: 'var(--sans)',
-          }}
+    <div className="space-y-6 p-6 lg:p-8">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
         >
-          + Add Course
-        </button>
+          {error}
+        </div>
+      )}
+
+      {/* Tabs + Action */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('courses')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+              activeTab === 'courses'
+                ? 'bg-[var(--bg-elevated)] text-[var(--accent)] shadow-xs'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            Courses ({courses.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('learners')}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+              activeTab === 'learners'
+                ? 'bg-[var(--bg-elevated)] text-[var(--accent)] shadow-xs'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            Enrolled Learners ({enrollments.length})
+          </button>
+        </div>
+
+        {activeTab === 'courses' && (
+          <button
+            type="button"
+            onClick={() => {
+              setForm(emptyForm());
+              setEditing(null);
+              setError(null);
+              setShowForm(true);
+            }}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          >
+            <Plus className="h-4 w-4" />
+            Add Course
+          </button>
+        )}
       </div>
 
+      {/* Course Editor Modal */}
       {showForm && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 200,
-            background: 'rgba(0,0,0,0.7)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-          }}
-        >
-          <div
-            style={{
-              background: 'var(--bg2)',
-              border: '1px solid var(--border)',
-              borderRadius: '16px',
-              padding: '2rem',
-              width: '100%',
-              maxWidth: '600px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '1.5rem',
-              }}
-            >
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-                {editing ? 'Edit Course' : 'New Course'}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[var(--ink-primary)]">
+                {editing ? 'Edit Academy Course' : 'New Academy Course'}
               </h2>
               <button
+                type="button"
+                aria-label="Close modal"
                 onClick={() => setShowForm(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text2)',
-                  fontSize: '1.2rem',
-                  cursor: 'pointer',
-                }}
+                className="cursor-pointer rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-surface)]"
               >
-                ✕
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <form
-              onSubmit={handleSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-            >
-              <div>
-                <label style={labelStyle}>Title *</label>
-                <input
-                  style={inputStyle}
-                  value={form.title}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      title: e.target.value,
-                      slug: form.slug || autoSlug(e.target.value),
-                    })
-                  }
-                  required
-                />
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500"
+              >
+                {error}
               </div>
-              <div>
-                <label style={labelStyle}>Slug</label>
-                <input
-                  style={inputStyle}
-                  value={form.slug}
-                  placeholder="course-url-slug"
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label style={labelStyle}>Thumbnail URL</label>
+                  <label className={LABEL_CLASS}>Title *</label>
                   <input
-                    style={inputStyle}
+                    className={INPUT_CLASS}
+                    value={form.title}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        title: e.target.value,
+                        slug: editing ? form.slug : autoSlug(e.target.value),
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Slug</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={form.slug}
+                    placeholder="applied-ai-systems"
+                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <label className={LABEL_CLASS}>Willfort Track</label>
+                  <select
+                    className={INPUT_CLASS}
+                    value={form.track}
+                    onChange={(e) => setForm({ ...form, track: e.target.value as AcademyTrack })}
+                  >
+                    {ACADEMY_TRACKS.map((track) => (
+                      <option key={track} value={track}>
+                        {track}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Enrollment Mode</label>
+                  <select
+                    className={INPUT_CLASS}
+                    value={form.enrollmentMode}
+                    onChange={(e) =>
+                      setForm({ ...form, enrollmentMode: e.target.value as EnrollmentMode })
+                    }
+                  >
+                    {ENROLLMENT_MODES.map((mode) => (
+                      <option key={mode} value={mode}>
+                        {mode}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Enrollment Status</label>
+                  <select
+                    className={INPUT_CLASS}
+                    value={form.enrollmentStatus}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        enrollmentStatus: e.target.value as 'open' | 'waitlist' | 'closed',
+                      })
+                    }
+                  >
+                    <option value="open">Open</option>
+                    <option value="waitlist">Waitlist</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <div>
+                  <label className={LABEL_CLASS}>Price</label>
+                  <input
+                    type="number"
+                    min={0}
+                    className={INPUT_CLASS}
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Currency</label>
+                  <select
+                    className={INPUT_CLASS}
+                    value={form.currency}
+                    onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                  >
+                    {['USD', 'GHS', 'EUR', 'GBP'].map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Duration</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={form.duration}
+                    placeholder="8 weeks"
+                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Level</label>
+                  <select
+                    className={INPUT_CLASS}
+                    value={form.level}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        level: e.target.value as 'Beginner' | 'Intermediate' | 'Advanced',
+                      })
+                    }
+                  >
+                    {(['Beginner', 'Intermediate', 'Advanced'] as const).map((l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={LABEL_CLASS}>Instructor</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={form.instructor}
+                    onChange={(e) => setForm({ ...form, instructor: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>External Checkout Link (optional)</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={form.link}
+                    placeholder="https://..."
+                    onChange={(e) => setForm({ ...form, link: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={LABEL_CLASS}>Thumbnail URL</label>
+                  <input
+                    className={INPUT_CLASS}
                     value={form.thumbnail}
                     placeholder="https://..."
                     onChange={(e) => setForm({ ...form, thumbnail: e.target.value })}
                   />
-                  <div style={{ marginTop: '0.6rem' }}>
+                  <div className="mt-2">
                     <AdminMediaUpload
                       label="Upload Thumbnail"
                       namespace="courses"
@@ -312,191 +628,192 @@ export default function CoursesManager() {
                   </div>
                 </div>
                 <div>
-                  <label style={labelStyle}>Enrollment Link</label>
+                  <label className={LABEL_CLASS}>Intro Preview Video URL</label>
                   <input
-                    style={inputStyle}
-                    value={form.link}
-                    placeholder="https://..."
-                    onChange={(e) => setForm({ ...form, link: e.target.value })}
+                    className={INPUT_CLASS}
+                    value={form.introVideoUrl}
+                    placeholder="YouTube, Vimeo, or MP4 URL"
+                    onChange={(e) => setForm({ ...form, introVideoUrl: e.target.value })}
                   />
                 </div>
               </div>
+
               <div>
-                <label style={labelStyle}>Banner Image URL</label>
-                <input
-                  style={inputStyle}
-                  value={form.bannerImage}
-                  placeholder="https://..."
-                  onChange={(e) => setForm({ ...form, bannerImage: e.target.value })}
-                />
-                <div style={{ marginTop: '0.6rem' }}>
-                  <AdminMediaUpload
-                    label="Upload Banner"
-                    namespace="courses"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    onUploaded={(url) => setForm((current) => ({ ...current, bannerImage: url }))}
-                  />
-                </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={labelStyle}>Instructor</label>
-                  <input
-                    style={inputStyle}
-                    value={form.instructor}
-                    onChange={(e) => setForm({ ...form, instructor: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Category</label>
-                  <input
-                    style={inputStyle}
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Enrollment</label>
-                  <select
-                    style={inputStyle}
-                    value={form.enrollmentStatus}
-                    onChange={(e) => setForm({ ...form, enrollmentStatus: e.target.value })}
-                  >
-                    <option value="open">Open</option>
-                    <option value="waitlist">Waitlist</option>
-                    <option value="closed">Closed</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label style={labelStyle}>Intro Video URL</label>
-                <input
-                  style={inputStyle}
-                  value={form.introVideoUrl}
-                  placeholder="YouTube, Vimeo, or MP4 URL"
-                  onChange={(e) => setForm({ ...form, introVideoUrl: e.target.value })}
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={labelStyle}>Price ($)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    style={inputStyle}
-                    value={form.price}
-                    onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Duration</label>
-                  <input
-                    style={inputStyle}
-                    value={form.duration}
-                    placeholder="8 hours"
-                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Level</label>
-                  <select
-                    style={inputStyle}
-                    value={form.level}
-                    onChange={(e) => setForm({ ...form, level: e.target.value })}
-                  >
-                    {['Beginner', 'Intermediate', 'Advanced'].map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label style={labelStyle}>Description</label>
+                <label className={LABEL_CLASS}>Description</label>
                 <textarea
-                  style={{ ...inputStyle, minHeight: '80px', resize: 'vertical' }}
+                  className={`${INPUT_CLASS} min-h-[84px] resize-y`}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={labelStyle}>Curriculum Modules (one per line)</label>
-                  <textarea
-                    style={{ ...inputStyle, minHeight: '110px', resize: 'vertical' }}
-                    value={form.curriculum}
-                    onChange={(e) => setForm({ ...form, curriculum: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle}>Lessons (one per line)</label>
-                  <textarea
-                    style={{ ...inputStyle, minHeight: '110px', resize: 'vertical' }}
-                    value={form.lessons}
-                    onChange={(e) => setForm({ ...form, lessons: e.target.value })}
-                  />
-                </div>
+
+              <div>
+                <label className={LABEL_CLASS}>Learning Outcomes (one per line)</label>
+                <textarea
+                  className={`${INPUT_CLASS} min-h-[76px] resize-y`}
+                  value={form.outcomes}
+                  placeholder="Architect production inference pipelines&#10;Deploy containerized microservices"
+                  onChange={(e) => setForm({ ...form, outcomes: e.target.value })}
+                />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+
+              {/* Structured LMS Modules Builder */}
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <div className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent)] uppercase">
+                      Native Student LMS Syllabus
+                    </div>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Structured modules and lessons rendered inside /academy/portal.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addModule}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Module
+                  </button>
+                </div>
+
+                {form.modules.length === 0 ? (
+                  <p className="font-mono text-xs text-[var(--ink-muted)]">
+                    No structured modules yet. Add a module to enable native lesson tracking.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {form.modules.map((mod, mIdx) => (
+                      <div
+                        key={mIdx}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5"
+                      >
+                        <div className="mb-3 flex items-center gap-2">
+                          <input
+                            className={`${INPUT_CLASS} font-semibold`}
+                            value={mod.title}
+                            placeholder={`Module ${mIdx + 1} title`}
+                            onChange={(e) => updateModuleTitle(mIdx, e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => addLesson(mIdx)}
+                            className="shrink-0 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-semibold text-[var(--accent)]"
+                          >
+                            + Lesson
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Remove module"
+                            onClick={() => removeModule(mIdx)}
+                            className="cursor-pointer rounded-lg p-2 text-red-500 hover:bg-red-500/10"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {mod.lessons.map((lesson, lIdx) => (
+                            <div
+                              key={lesson.id || lIdx}
+                              className="grid grid-cols-1 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:grid-cols-12"
+                            >
+                              <input
+                                className={`${INPUT_CLASS} sm:col-span-4`}
+                                value={lesson.title}
+                                placeholder="Lesson title"
+                                onChange={(e) =>
+                                  updateLesson(mIdx, lIdx, { title: e.target.value })
+                                }
+                              />
+                              <input
+                                className={`${INPUT_CLASS} sm:col-span-4`}
+                                value={lesson.videoUrl}
+                                placeholder="Video URL (YouTube/MP4)"
+                                onChange={(e) =>
+                                  updateLesson(mIdx, lIdx, { videoUrl: e.target.value })
+                                }
+                              />
+                              <input
+                                className={`${INPUT_CLASS} sm:col-span-2`}
+                                value={lesson.duration}
+                                placeholder="15 min"
+                                onChange={(e) =>
+                                  updateLesson(mIdx, lIdx, { duration: e.target.value })
+                                }
+                              />
+                              <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                                <label className="flex items-center gap-1 text-[11px] text-[var(--ink-muted)]">
+                                  <input
+                                    type="checkbox"
+                                    checked={lesson.isPreview}
+                                    onChange={(e) =>
+                                      updateLesson(mIdx, lIdx, { isPreview: e.target.checked })
+                                    }
+                                  />
+                                  Free
+                                </label>
+                                <button
+                                  type="button"
+                                  aria-label="Remove lesson"
+                                  onClick={() => removeLesson(mIdx, lIdx)}
+                                  className="cursor-pointer text-[var(--ink-muted)] hover:text-red-500"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label style={labelStyle}>Tech Stack (comma separated)</label>
+                  <label className={LABEL_CLASS}>Tech Stack (comma separated)</label>
                   <input
-                    style={inputStyle}
+                    className={INPUT_CLASS}
                     value={form.techStack}
-                    placeholder="React, Node.js"
+                    placeholder="Python, PyTorch, Next.js"
                     onChange={(e) => setForm({ ...form, techStack: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label style={labelStyle}>Tags (comma separated)</label>
+                  <label className={LABEL_CLASS}>Tags (comma separated)</label>
                   <input
-                    style={inputStyle}
+                    className={INPUT_CLASS}
                     value={form.tags}
-                    placeholder="web, backend"
+                    placeholder="ai, systems, cohort"
                     onChange={(e) => setForm({ ...form, tags: e.target.value })}
                   />
                 </div>
               </div>
-              <label
-                style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-              >
+
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-secondary)]">
                 <input
                   type="checkbox"
                   checked={form.published}
                   onChange={(e) => setForm({ ...form, published: e.target.checked })}
                 />
-                <span style={{ fontSize: '0.88rem', color: 'var(--text2)' }}>Published</span>
+                Published in Willfort Academy catalog
               </label>
-              <div style={{ display: 'flex', gap: '1rem' }}>
+
+              <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
-                  style={{
-                    flex: 1,
-                    padding: '12px',
-                    background: 'var(--green)',
-                    color: '#000',
-                    fontWeight: 700,
-                    borderRadius: '8px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--sans)',
-                  }}
+                  disabled={saving}
+                  className="flex-1 cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
-                  {editing ? 'Update Course' : 'Add Course'}
+                  {saving ? 'Saving...' : editing ? 'Update Course' : 'Create Course'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  style={{
-                    padding: '12px 20px',
-                    background: 'var(--bg3)',
-                    color: 'var(--text2)',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border)',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--sans)',
-                  }}
+                  className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink-secondary)]"
                 >
                   Cancel
                 </button>
@@ -506,139 +823,142 @@ export default function CoursesManager() {
         </div>
       )}
 
-      {loading ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '3rem',
-            fontFamily: 'var(--mono)',
-            color: 'var(--text3)',
-          }}
-        >
-          Loading courses...
+      {/* Courses Tab */}
+      {activeTab === 'courses' ? (
+        loading ? (
+          <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+            Loading courses...
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+            No courses yet. Click &ldquo;Add Course&rdquo; to publish to Willfort Academy.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {courses.map((course) => (
+              <div
+                key={course._id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--border-green)]"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                      {course.track || course.category}
+                    </span>
+                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] uppercase">
+                      {course.enrollmentMode || 'native'}
+                    </span>
+                    <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                      {course.title}
+                    </h3>
+                    <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                      {course.price === 0 ? 'FREE' : `${course.currency || 'USD'} ${course.price}`}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--ink-muted)]">
+                    {course.level} &middot; {course.duration || 'Self-paced'} &middot;{' '}
+                    {course.modules?.length
+                      ? `${course.modules.length} structured modules`
+                      : `${course.curriculum?.length || 0} syllabus items`}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                      course.published
+                        ? 'border-[var(--border-green)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    {course.published ? 'Live' : 'Draft'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(course)}
+                    className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(course._id)}
+                    className="cursor-pointer rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : loadingLearners ? (
+        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          Loading enrolled learners...
         </div>
-      ) : courses.length === 0 ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '4rem',
-            background: 'var(--bg2)',
-            border: '1px solid var(--border)',
-            borderRadius: '12px',
-            color: 'var(--text3)',
-            fontFamily: 'var(--mono)',
-          }}
-        >
-          No courses yet.
+      ) : enrollments.length === 0 ? (
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          No learner enrollments yet.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {courses.map((course) => (
-            <div
-              key={course._id}
-              style={{
-                background: 'var(--bg2)',
-                border: '1px solid var(--border)',
-                borderRadius: '12px',
-                padding: '1.25rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem',
-                transition: 'border-color 0.2s',
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border-green)')
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)')
-              }
-            >
-              <div style={{ flex: 1 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                    marginBottom: '4px',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: 'var(--mono)',
-                      fontSize: '0.6rem',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      color: levelColors[course.level],
-                      background: `${levelColors[course.level]}15`,
-                      border: `1px solid ${levelColors[course.level]}30`,
-                    }}
-                  >
-                    {course.level.toUpperCase()}
-                  </span>
-                  <span style={{ fontWeight: 700 }}>{course.title}</span>
-                  <span
-                    style={{
-                      fontFamily: 'var(--mono)',
-                      fontSize: '0.72rem',
-                      color: course.price === 0 ? 'var(--green)' : 'var(--text)',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {course.price === 0 ? 'FREE' : `$${course.price}`}
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text3)' }}>
-                  {course.duration} · {course.techStack.join(', ')}
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--mono)',
-                    fontSize: '0.62rem',
-                    padding: '3px 8px',
-                    borderRadius: '4px',
-                    background: course.published ? 'var(--green-dim)' : 'var(--bg3)',
-                    color: course.published ? 'var(--green)' : 'var(--text3)',
-                    border: `1px solid ${course.published ? 'var(--border-green)' : 'var(--border)'}`,
-                  }}
-                >
-                  {course.published ? 'LIVE' : 'DRAFT'}
-                </span>
-                <button
-                  onClick={() => handleEdit(course)}
-                  style={{
-                    padding: '8px 16px',
-                    background: 'var(--bg3)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '6px',
-                    color: 'var(--text2)',
-                    cursor: 'pointer',
-                    fontSize: '0.82rem',
-                    fontFamily: 'var(--sans)',
-                  }}
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(course._id)}
-                  style={{
-                    padding: '8px 16px',
-                    background: 'rgba(239,68,68,0.1)',
-                    border: '1px solid rgba(239,68,68,0.2)',
-                    borderRadius: '6px',
-                    color: '#ef4444',
-                    cursor: 'pointer',
-                    fontSize: '0.82rem',
-                    fontFamily: 'var(--sans)',
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+              <tr>
+                <th className="px-4 py-3">Learner ID</th>
+                <th className="px-4 py-3">Course</th>
+                <th className="px-4 py-3">Progress</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Certificate</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {enrollments.map((row) => {
+                const courseTitle =
+                  typeof row.courseId === 'object' && row.courseId?.title
+                    ? row.courseId.title
+                    : String(row.courseId || 'Unknown course');
+                return (
+                  <tr key={row._id}>
+                    <td className="px-4 py-3 font-mono text-xs text-[var(--ink-secondary)]">
+                      {row.clerkUserId}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-[var(--ink-primary)]">
+                      {courseTitle}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-24 overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                          <div
+                            className="h-full bg-[var(--accent)]"
+                            style={{ width: `${row.progressPercent}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-xs text-[var(--ink-muted)]">
+                          {row.progressPercent}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                        {row.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
+                      {row.certificateId ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-500">
+                          <Award className="h-3.5 w-3.5" />
+                          {row.certificateId}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

@@ -5,6 +5,27 @@ import {
   requiredMediaUrlSchema,
   stringListSchema,
 } from '@/lib/schemas/common';
+import {
+  ACADEMY_TRACKS,
+  ENROLLMENT_MODES,
+  LIFECYCLE_STAGES,
+  RESEARCH_TYPES,
+  SOLUTION_DOMAINS,
+} from '@/lib/domain-constants';
+
+const courseLessonSchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  title: z.string().trim().min(1).max(250),
+  videoUrl: optionalMediaUrlSchema.default(''),
+  content: z.string().max(50000).optional().default(''),
+  duration: z.string().trim().max(60).optional().default(''),
+  isPreview: z.boolean().optional().default(false),
+});
+
+const courseModuleSchema = z.object({
+  title: z.string().trim().min(1).max(250),
+  lessons: z.array(courseLessonSchema).max(100).default([]),
+});
 
 export const projectCreateSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(200),
@@ -20,6 +41,15 @@ export const projectCreateSchema = z.object({
   published: z.boolean().optional(),
   featured: z.boolean().optional(),
   order: z.coerce.number().int().min(-1000).max(100000).optional(),
+  division: z.string().trim().max(120).optional(),
+  domain: z.enum(SOLUTION_DOMAINS).optional(),
+  lifecycleStage: z.enum(LIFECYCLE_STAGES).optional(),
+  ownerId: z.string().trim().max(120).optional(),
+  assigneeIds: stringListSchema.optional(),
+  partnerName: z.string().trim().max(200).optional(),
+  architectureSummary: z.string().trim().max(20000).optional(),
+  metrics: stringListSchema.optional(),
+  docsUrl: optionalHttpUrlSchema,
 });
 
 export const projectUpdateSchema = projectCreateSchema.partial();
@@ -34,6 +64,11 @@ export const postCreateSchema = z.object({
   published: z.boolean().optional(),
   tags: stringListSchema.optional(),
   readTime: z.coerce.number().int().min(0).max(600).optional(),
+  researchType: z.enum(RESEARCH_TYPES).optional(),
+  domain: z.string().trim().max(150).optional(),
+  abstract: z.string().trim().max(3000).optional(),
+  authorId: z.string().trim().max(120).optional(),
+  citations: stringListSchema.optional(),
 });
 
 export const postUpdateSchema = postCreateSchema.partial();
@@ -44,13 +79,19 @@ export const courseCreateSchema = z.object({
   thumbnail: optionalMediaUrlSchema,
   bannerImage: optionalMediaUrlSchema,
   price: z.coerce.number().min(0).max(1000000).optional(),
+  currency: z.string().trim().min(3).max(10).optional(),
   link: optionalHttpUrlSchema,
   instructor: z.string().trim().max(150).optional(),
+  instructorId: z.string().trim().max(120).optional(),
   category: z.string().trim().max(120).optional(),
+  track: z.enum(ACADEMY_TRACKS).optional(),
+  enrollmentMode: z.enum(ENROLLMENT_MODES).optional(),
   introVideoUrl: optionalMediaUrlSchema,
   enrollmentStatus: z.enum(['open', 'waitlist', 'closed']).optional(),
   curriculum: stringListSchema.optional(),
   lessons: stringListSchema.optional(),
+  modules: z.array(courseModuleSchema).max(50).optional(),
+  outcomes: stringListSchema.optional(),
   techStack: stringListSchema.optional(),
   description: z.string().trim().max(10000).optional(),
   duration: z.string().trim().max(100).optional(),

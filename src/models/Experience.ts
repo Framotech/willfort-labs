@@ -27,6 +27,8 @@ const ExperienceSchema = new Schema<IExperience>(
   { timestamps: true },
 );
 
+ExperienceSchema.index({ order: 1 });
+
 const Experience =
   mongoose.models.Experience || mongoose.model<IExperience>('Experience', ExperienceSchema);
 export default Experience;

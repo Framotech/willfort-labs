@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface Testimonial {
   _id: string;
@@ -16,6 +17,7 @@ interface Testimonial {
 export default function TestimonialsManager() {
   const [items, setItems] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -29,10 +31,16 @@ export default function TestimonialsManager() {
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/testimonials');
-    const data = await res.json();
-    setItems(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/testimonials');
+      const data = await parseApiJson<Testimonial[]>(res, 'Failed to load testimonials');
+      setItems(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load testimonials');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -44,46 +52,82 @@ export default function TestimonialsManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/testimonials', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setShowForm(false);
-    setForm({
-      name: '',
-      role: '',
-      company: '',
-      rating: 5,
-      message: '',
-      approved: false,
-      featured: false,
-    });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch('/api/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to add testimonial'));
+        return;
+      }
+      setShowForm(false);
+      setForm({
+        name: '',
+        role: '',
+        company: '',
+        rating: 5,
+        message: '',
+        approved: false,
+        featured: false,
+      });
+      await fetchItems();
+    } catch {
+      setError('Network error while adding testimonial.');
+    }
   };
 
   const toggleApprove = async (id: string, approved: boolean) => {
-    await fetch(`/api/testimonials/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ approved: !approved }),
-    });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch(`/api/testimonials/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved: !approved }),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to update approval'));
+        return;
+      }
+      await fetchItems();
+    } catch {
+      setError('Network error while updating approval.');
+    }
   };
 
   const toggleFeatured = async (id: string, featured: boolean) => {
-    await fetch(`/api/testimonials/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ featured: !featured }),
-    });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch(`/api/testimonials/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ featured: !featured }),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to update featured flag'));
+        return;
+      }
+      await fetchItems();
+    } catch {
+      setError('Network error while updating featured flag.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this testimonial?')) return;
-    await fetch(`/api/testimonials/${id}`, { method: 'DELETE' });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch(`/api/testimonials/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete testimonial'));
+        return;
+      }
+      await fetchItems();
+    } catch {
+      setError('Network error while deleting testimonial.');
+    }
   };
 
   const inputStyle = {
@@ -110,6 +154,14 @@ export default function TestimonialsManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {items.filter((i) => !i.approved).length} pending approval

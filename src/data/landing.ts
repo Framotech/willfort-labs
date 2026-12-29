@@ -82,21 +82,23 @@ export const STUDIO_BRAND: StudioBrand = {
 };
 
 export const NAV_LINKS: readonly NavItem[] = [
-  { label: 'Explore', href: '/projects' },
-  { label: 'Research', href: '/blog' },
+  { label: 'Solutions', href: '/solutions' },
+  { label: 'Research', href: '/research' },
   { label: 'Academy', href: '/academy' },
+  { label: 'Partnerships', href: '/partnerships' },
+  { label: 'About', href: '/about' },
 ];
 
 export const FOOTER_NAVIGATION = {
   explore: [
-    { label: 'Our Focus', href: '/#focus' },
-    { label: 'Solutions', href: '/projects' },
+    { label: 'Solutions', href: '/solutions' },
     { label: 'Academy', href: '/academy' },
+    { label: 'Partnerships', href: '/partnerships' },
   ] satisfies readonly NavItem[],
   research: [
-    { label: 'DeepMinds', href: '/blog' },
+    { label: 'DeepMinds Research', href: '/research' },
+    { label: 'About Willfort Labs', href: '/about' },
     { label: 'The Studio', href: '/#studio' },
-    { label: 'Collaborate', href: '/contact' },
   ] satisfies readonly NavItem[],
   legal: [
     { label: 'Privacy Policy', href: '/privacy' },
@@ -105,12 +107,12 @@ export const FOOTER_NAVIGATION = {
 } as const;
 
 export const HERO_CONTENT = {
-  headlineLead: 'Smart tools for',
-  headlineAccent: 'better health and scientific discovery.',
+  headlineLead: 'Applied intelligence for',
+  headlineAccent: 'clinical care, scientific discovery, and resilient systems.',
   subtitle:
-    'Combining artificial intelligence, data science and software engineering to improve patient care and accelerate research.',
-  primaryCta: { label: 'View solutions', href: '/projects' } satisfies NavItem,
-  secondaryCta: { label: 'Talk to us', href: '/contact' } satisfies NavItem,
+    'Combining clinical practice, health data science, supply-chain operations, and systems engineering to research, prototype, and ship durable technology.',
+  primaryCta: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
+  secondaryCta: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
   videoSrc: '/media/hero-showcase.mp4',
 } as const;
 
@@ -128,7 +130,7 @@ export const FOCUS_PORTALS: readonly FocusPortalItem[] = [
     description:
       'Tools that help care teams spot risk early and focus on the person in front of them.',
     kicker: 'Clinical Care',
-    href: '/projects',
+    href: '/solutions',
     stageClassName: 'bg-gradient-to-br from-blue-100 via-sky-50 to-white',
   },
   {
@@ -137,7 +139,7 @@ export const FOCUS_PORTALS: readonly FocusPortalItem[] = [
     description:
       'Original studies and clear insights that turn raw observations into confident answers.',
     kicker: 'Scientific Research',
-    href: '/blog',
+    href: '/research',
     stageClassName: 'bg-gradient-to-br from-indigo-100 via-violet-50 to-white',
   },
   {
@@ -183,7 +185,7 @@ export const PALETTE_STYLES: Record<
 
 export const EXPLORE_SECTION_META = {
   eyebrow: 'EXPLORE',
-  action: { label: 'View all solutions', href: '/projects' } satisfies NavItem,
+  action: { label: 'View all solutions', href: '/solutions' } satisfies NavItem,
 } as const;
 
 export const STUDIO_SPOTLIGHT_SLIDES: readonly SpotlightSlide[] = [
@@ -194,7 +196,7 @@ export const STUDIO_SPOTLIGHT_SLIDES: readonly SpotlightSlide[] = [
     description:
       'Thoughtful consultation tools that surface relevant context and timely health insights so care teams can decide with confidence.',
     ctaLabel: 'Explore solutions',
-    href: '/projects',
+    href: '/solutions',
     palette: 'cobalt',
   },
   {
@@ -204,7 +206,7 @@ export const STUDIO_SPOTLIGHT_SLIDES: readonly SpotlightSlide[] = [
     description:
       'Calm, dependable software crafted with frontline teams to remove daily bottlenecks and keep workflows moving.',
     ctaLabel: 'Partner with us',
-    href: '/contact',
+    href: '/partnerships',
     palette: 'indigo',
   },
   {
@@ -214,14 +216,14 @@ export const STUDIO_SPOTLIGHT_SLIDES: readonly SpotlightSlide[] = [
     description:
       'Clear predictive models and early warning indicators designed to support confident care at every stage.',
     ctaLabel: 'View research',
-    href: '/blog',
+    href: '/research',
     palette: 'teal',
   },
 ];
 
 export const DEEPMINDS_SECTION_META = {
   heading: 'DeepMinds',
-  action: { label: 'Read all essays', href: '/blog' } satisfies NavItem,
+  action: { label: 'Read all research', href: '/research' } satisfies NavItem,
 } as const;
 
 export const STUDIO_RESEARCH_NOTES: readonly ResearchArticle[] = [
@@ -343,8 +345,8 @@ export const ECOSYSTEM_PARTNERS: readonly EcosystemPartner[] = [
 ];
 
 export const COLLABORATE_CTA = {
-  eyebrow: 'COLLABORATE',
-  headline: 'Building something that needs clinical clarity or thoughtful engineering?',
-  primaryAction: { label: 'Start a conversation', href: '/contact' } satisfies NavItem,
-  secondaryAction: { label: 'Explore our work', href: '/projects' } satisfies NavItem,
+  eyebrow: 'PARTNERSHIPS',
+  headline: 'Building a clinical, scientific, or enterprise system that demands engineering rigor?',
+  primaryAction: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
+  secondaryAction: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
 } as const;

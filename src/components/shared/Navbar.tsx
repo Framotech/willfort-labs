@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import ThemeSwitcher from '@/components/shared/ThemeSwitcher';
 import BrandLogo from '@/components/ui/BrandLogo';
 import { NAV_LINKS } from '@/data/landing';
 
@@ -62,14 +63,14 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 print:hidden ${
         scrolled || mobileOpen
-          ? 'border-b border-[var(--border)] bg-[var(--bg-canvas)]/88 backdrop-blur-md'
+          ? 'border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
       <div className="flex h-[72px] w-full items-center justify-between px-4 sm:px-6 md:px-10">
         <BrandLogo priority onClick={() => setOpenPath(null)} />
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
           {NAV_LINKS.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -79,7 +80,7 @@ export default function Navbar() {
                 className={`text-[15px] tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] md:text-base ${
                   active
                     ? 'font-semibold text-[var(--accent)]'
-                    : 'font-medium text-[var(--text2)] hover:text-[var(--text)]'
+                    : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {link.label}
@@ -87,15 +88,16 @@ export default function Navbar() {
             );
           })}
 
-          <div className="ml-2 flex items-center">
+          <div className="ml-1 flex items-center gap-2.5">
+            <ThemeSwitcher compact />
             <Link
-              href="/academy"
+              href="/academy/portal"
               aria-label="Academy Student Portal"
               title="Student Portal"
-              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                 academyActive
                   ? 'bg-[var(--bg-surface)] text-[var(--accent)]'
-                  : 'text-[var(--text2)] hover:bg-[var(--bg-surface)] hover:text-[var(--text)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <UserOutlineIcon />
@@ -103,47 +105,50 @@ export default function Navbar() {
           </div>
         </nav>
 
-        <button
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text)] transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] md:hidden"
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeSwitcher compact />
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            {mobileOpen ? (
-              <>
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="18" y1="6" x2="6" y2="18" />
-              </>
-            ) : (
-              <>
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </>
-            )}
-          </svg>
-        </button>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {mobileOpen ? (
+                <>
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                </>
+              ) : (
+                <>
+                  <line x1="4" y1="7" x2="20" y2="7" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="17" x2="20" y2="17" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-[var(--border)] border-b border-b-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 shadow-lg sm:px-6 sm:py-5 md:hidden"
+          className="border-t border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-4 shadow-lg sm:px-6 sm:py-5 md:hidden"
         >
-          <ul className="flex list-none flex-col divide-y divide-[var(--border)]">
+          <ul className="flex list-none flex-col divide-y divide-[var(--border-subtle)]">
             {NAV_LINKS.map((link) => {
               const active = pathname.startsWith(link.href);
               return (
@@ -154,7 +159,7 @@ export default function Navbar() {
                     className={`flex min-h-[44px] items-center py-2.5 text-lg tracking-[-0.01em] no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       active
                         ? 'font-semibold text-[var(--accent)]'
-                        : 'font-medium text-[var(--text2)] hover:text-[var(--text)]'
+                        : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {link.label}
@@ -164,15 +169,15 @@ export default function Navbar() {
             })}
           </ul>
 
-          <div className="mt-4 border-t border-[var(--border)] pt-4">
+          <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
             <Link
-              href="/academy"
+              href="/academy/portal"
               onClick={() => setOpenPath(null)}
               aria-label="Academy Student Portal"
               className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                 academyActive
                   ? 'text-[var(--accent)]'
-                  : 'text-[var(--text2)] hover:text-[var(--text)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-surface)] text-current">

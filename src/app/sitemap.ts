@@ -13,13 +13,17 @@ interface SlugRecord {
 
 const STATIC_PUBLIC_PATHS = [
   { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
-  { path: '/projects', priority: 0.9, changeFrequency: 'weekly' as const },
-  { path: '/blog', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/solutions', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/research', priority: 0.9, changeFrequency: 'weekly' as const },
   { path: '/academy', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/partnerships', priority: 0.85, changeFrequency: 'monthly' as const },
+  { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/studio', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/community', priority: 0.7, changeFrequency: 'monthly' as const },
   { path: '/contact', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/resume', priority: 0.6, changeFrequency: 'monthly' as const },
+  { path: '/privacy', priority: 0.4, changeFrequency: 'yearly' as const },
+  { path: '/terms', priority: 0.4, changeFrequency: 'yearly' as const },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -49,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...projects
         .filter((item): item is { slug: string; updatedAt?: Date } => Boolean(item.slug))
         .map((item) => ({
-          url: `${baseUrl}/projects/${encodeURIComponent(item.slug)}`,
+          url: `${baseUrl}/solutions/${encodeURIComponent(item.slug)}`,
           lastModified: item.updatedAt ?? now,
           changeFrequency: 'monthly' as const,
           priority: 0.7,
@@ -57,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...posts
         .filter((item): item is { slug: string; updatedAt?: Date } => Boolean(item.slug))
         .map((item) => ({
-          url: `${baseUrl}/blog/${encodeURIComponent(item.slug)}`,
+          url: `${baseUrl}/research/${encodeURIComponent(item.slug)}`,
           lastModified: item.updatedAt ?? now,
           changeFrequency: 'monthly' as const,
           priority: 0.7,

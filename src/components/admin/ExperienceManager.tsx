@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface Experience {
   _id: string;
@@ -18,6 +19,7 @@ interface Experience {
 export default function ExperienceManager() {
   const [items, setItems] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Experience | null>(null);
   const [form, setForm] = useState({
@@ -34,10 +36,16 @@ export default function ExperienceManager() {
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/experience');
-    const data = await res.json();
-    setItems(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/experience');
+      const data = await parseApiJson<Experience[]>(res, 'Failed to load experience entries');
+      setItems(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load experience entries');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -49,6 +57,7 @@ export default function ExperienceManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const payload = {
       ...form,
       highlights: form.highlights.split('\n').filter(Boolean),
@@ -59,21 +68,38 @@ export default function ExperienceManager() {
     };
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `/api/experience/${editing._id}` : '/api/experience';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchItems();
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save experience entry'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      resetForm();
+      await fetchItems();
+    } catch {
+      setError('Network error while saving experience entry.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this experience?')) return;
-    await fetch(`/api/experience/${id}`, { method: 'DELETE' });
-    fetchItems();
+    setError(null);
+    try {
+      const res = await fetch(`/api/experience/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete experience entry'));
+        return;
+      }
+      await fetchItems();
+    } catch {
+      setError('Network error while deleting experience entry.');
+    }
   };
 
   const handleEdit = (item: Experience) => {
@@ -129,6 +155,14 @@ export default function ExperienceManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {items.length} experience entries

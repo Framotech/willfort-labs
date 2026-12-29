@@ -35,5 +35,8 @@ const VideoSchema = new Schema<IVideo>(
   { timestamps: true },
 );
 
+VideoSchema.index({ published: 1, createdAt: -1 });
+VideoSchema.index({ category: 1, published: 1 });
+
 const Video = mongoose.models.Video || mongoose.model<IVideo>('Video', VideoSchema);
 export default Video;

@@ -1,344 +1,308 @@
 'use client';
 
-type DashboardStats = {
+import Link from 'next/link';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  DollarSign,
+  FlaskConical,
+  Inbox,
+  Layers,
+  ListChecks,
+  Users,
+} from 'lucide-react';
+import type { AppRole } from '@/lib/domain-constants';
+
+export interface DashboardStats {
   projects: number;
+  publishedProjects: number;
+  openWorkItems: number;
+  posts: number;
+  courses: number;
+  enrollments: number;
   leads: number;
   newLeads: number;
-  posts: number;
-  testimonials: number;
-};
+  pendingTestimonials: number;
+  teamMembers: number;
+  receivedRevenue: number;
+  pendingRevenue: number;
+}
 
-type Lead = {
+export interface RecentLeadItem {
   _id: string;
   name: string;
   email: string;
+  organization?: string;
+  inquiryType?: string;
+  stage?: string;
   status: string;
-};
+  subject?: string;
+}
 
-const statCards = (stats: DashboardStats) => [
-  {
-    label: 'Total Projects',
-    value: stats.projects,
-    icon: '🐳',
-    color: 'var(--blue)',
-    sub: 'Deployed containers',
-  },
-  {
-    label: 'Total Leads',
-    value: stats.leads,
-    icon: '📬',
-    color: 'var(--green)',
-    sub: `${stats.newLeads} new unread`,
-  },
-  {
-    label: 'Blog Posts',
-    value: stats.posts,
-    icon: '📝',
-    color: '#9945FF',
-    sub: 'Published articles',
-  },
-  {
-    label: 'Pending Reviews',
-    value: stats.testimonials,
-    icon: '⭐',
-    color: '#F0B429',
-    sub: 'Awaiting approval',
-  },
-];
+export interface WorkItemPreview {
+  _id: string;
+  projectId: string;
+  title: string;
+  type: string;
+  status: string;
+  priority: string;
+}
 
 export default function DashboardClient({
+  role,
   stats,
   recentLeads,
+  openWorkItems,
 }: {
+  role: AppRole;
   stats: DashboardStats;
-  recentLeads: Lead[];
+  recentLeads: RecentLeadItem[];
+  openWorkItems: WorkItemPreview[];
 }) {
+  const isFounder = role === 'founder_admin';
+  const isOps = role === 'founder_admin' || role === 'team_member';
+
+  const kpiCards = [
+    {
+      label: 'Solutions & R&D',
+      value: String(stats.projects),
+      sub: `${stats.publishedProjects} live on /solutions`,
+      href: '/admin/projects',
+      Icon: Layers,
+      show: isOps,
+    },
+    {
+      label: 'Open Milestones',
+      value: String(stats.openWorkItems),
+      sub: 'Active R&D work items',
+      href: '/admin/projects',
+      Icon: ListChecks,
+      show: isOps,
+    },
+    {
+      label: 'DeepMinds Research',
+      value: String(stats.posts),
+      sub: 'Published publications',
+      href: '/admin/blog',
+      Icon: FlaskConical,
+      show: true,
+    },
+    {
+      label: 'Academy LMS',
+      value: `${stats.enrollments}`,
+      sub: `${stats.courses} live tracks & courses`,
+      href: '/admin/courses',
+      Icon: BookOpen,
+      show: true,
+    },
+    {
+      label: 'Partner Pipeline',
+      value: String(stats.leads),
+      sub: `${stats.newLeads} unread inquiries`,
+      href: '/admin/leads',
+      Icon: Inbox,
+      show: isOps,
+    },
+    {
+      label: 'Firm Revenue',
+      value: `$${stats.receivedRevenue.toLocaleString()}`,
+      sub: `$${stats.pendingRevenue.toLocaleString()} pending`,
+      href: '/admin/revenue',
+      Icon: DollarSign,
+      show: isFounder,
+    },
+    {
+      label: 'Team Roster',
+      value: String(stats.teamMembers),
+      sub: `${stats.pendingTestimonials} reviews pending`,
+      href: '/admin/team',
+      Icon: Users,
+      show: isFounder,
+    },
+  ].filter((c) => c.show);
+
+  const quickActions = [
+    { label: 'Register Solution / Milestone', href: '/admin/projects', show: isOps },
+    { label: 'Publish Research Brief', href: '/admin/blog', show: true },
+    { label: 'Manage Academy Courses & LMS', href: '/admin/courses', show: true },
+    { label: 'Triage Partner CRM Leads', href: '/admin/leads', show: isOps },
+    { label: 'Schedule Lab Event', href: '/admin/events', show: true },
+    { label: 'Manage Team & RBAC', href: '/admin/team', show: isFounder },
+    { label: 'Record Revenue Entry', href: '/admin/revenue', show: isFounder },
+  ].filter((a) => a.show);
+
+  const priorityTone: Record<string, string> = {
+    critical: 'bg-red-500/15 text-red-500 border-red-500/30',
+    high: 'bg-amber-500/15 text-amber-500 border-amber-500/30',
+    medium: 'bg-[var(--accent-tint)] text-[var(--accent)] border-[var(--border-green)]',
+    low: 'bg-[var(--bg-surface)] text-[var(--ink-muted)] border-[var(--border-subtle)]',
+  };
+
   return (
-    <div className="admin-page-pad" style={{ padding: '2rem' }}>
-      {/* Stat cards */}
-      <div
-        className="admin-stats-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '1rem',
-          marginBottom: '2rem',
-        }}
-      >
-        {statCards(stats).map((card) => (
-          <div
-            key={card.label}
-            style={{
-              background: 'var(--bg2)',
-              border: '1px solid var(--border)',
-              borderRadius: '12px',
-              padding: '1.5rem',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLDivElement;
-              el.style.borderColor = card.color;
-              el.style.transform = 'translateY(-2px)';
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLDivElement;
-              el.style.borderColor = 'var(--border)';
-              el.style.transform = 'translateY(0)';
-            }}
+    <div className="space-y-6 p-6 lg:p-8">
+      {/* KPI Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpiCards.map(({ label, value, sub, href, Icon }) => (
+          <Link
+            key={label}
+            href={href}
+            className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
           >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                marginBottom: '1rem',
-              }}
-            >
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  background: 'var(--bg3)',
-                  borderRadius: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1.2rem',
-                }}
-              >
-                {card.icon}
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent)]">
+                <Icon className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div
-                style={{
-                  fontFamily: 'var(--mono)',
-                  fontSize: '0.6rem',
-                  color: card.color,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.1em',
-                  background: `${card.color}15`,
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                }}
-              >
-                LIVE
-              </div>
+              <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                Live
+              </span>
             </div>
-            <div
-              style={{
-                fontFamily: 'var(--mono)',
-                fontSize: '2rem',
-                fontWeight: 700,
-                color: 'var(--text)',
-                lineHeight: 1,
-                marginBottom: '4px',
-              }}
-            >
-              {card.value}
+            <div className="font-mono text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              {value}
             </div>
-            <div
-              style={{
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                color: 'var(--text)',
-                marginBottom: '2px',
-              }}
-            >
-              {card.label}
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text3)' }}>{card.sub}</div>
-          </div>
+            <div className="mt-1 text-sm font-semibold text-[var(--ink-primary)]">{label}</div>
+            <div className="mt-0.5 text-xs text-[var(--ink-muted)]">{sub}</div>
+          </Link>
         ))}
       </div>
 
-      {/* Quick actions + Recent leads */}
-      <div
-        className="admin-dashboard-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 2fr',
-          gap: '1rem',
-        }}
-      >
-        {/* Quick actions */}
-        <div
-          style={{
-            background: 'var(--bg2)',
-            border: '1px solid var(--border)',
-            borderRadius: '12px',
-            padding: '1.5rem',
-          }}
-        >
-          <div
-            style={{
-              fontFamily: 'var(--mono)',
-              fontSize: '0.65rem',
-              color: 'var(--text3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              marginBottom: '1.25rem',
-            }}
-          >
-            Quick Actions
+      {/* Main operational panels */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Quick Actions */}
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5">
+          <div className="mb-4 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+            Quick Operations
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {[
-              { label: 'Add New Project', href: '/admin/projects', color: 'var(--blue)' },
-              { label: 'Write Blog Post', href: '/admin/blog', color: '#9945FF' },
-              { label: 'View New Leads', href: '/admin/leads', color: 'var(--green)' },
-              { label: 'Approve Reviews', href: '/admin/testimonials', color: '#F0B429' },
-              { label: 'Update Settings', href: '/admin/settings', color: 'var(--text2)' },
-            ].map((action) => (
-              <a
+          <div className="space-y-2">
+            {quickActions.map((action) => (
+              <Link
                 key={action.label}
                 href={action.href}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '10px 14px',
-                  background: 'var(--bg3)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '8px',
-                  textDecoration: 'none',
-                  fontSize: '0.88rem',
-                  color: 'var(--text2)',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget as HTMLAnchorElement;
-                  el.style.borderColor = action.color;
-                  el.style.color = 'var(--text)';
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget as HTMLAnchorElement;
-                  el.style.borderColor = 'var(--border)';
-                  el.style.color = 'var(--text2)';
-                }}
+                className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
               >
-                {action.label}
-                <span style={{ color: action.color }}>→</span>
-              </a>
+                <span>{action.label}</span>
+                <ArrowRight className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              </Link>
             ))}
           </div>
         </div>
 
-        {/* Recent leads */}
-        <div
-          style={{
-            background: 'var(--bg2)',
-            border: '1px solid var(--border)',
-            borderRadius: '12px',
-            padding: '1.5rem',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '1.25rem',
-            }}
-          >
-            <div
-              style={{
-                fontFamily: 'var(--mono)',
-                fontSize: '0.65rem',
-                color: 'var(--text3)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.15em',
-              }}
-            >
-              Recent Leads
+        {/* Open R&D Work Items */}
+        {isOps && (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                Active R&amp;D Milestones
+              </div>
+              <Link
+                href="/admin/projects"
+                className="font-mono text-[11px] font-semibold text-[var(--accent)] no-underline hover:underline"
+              >
+                Board &rarr;
+              </Link>
             </div>
-            <a
-              href="/admin/leads"
-              style={{
-                fontFamily: 'var(--mono)',
-                fontSize: '0.65rem',
-                color: 'var(--green)',
-                textDecoration: 'none',
-                textTransform: 'uppercase',
-                letterSpacing: '0.1em',
-              }}
-            >
-              View All →
-            </a>
-          </div>
-
-          {recentLeads.length === 0 ? (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '2rem',
-                color: 'var(--text3)',
-                fontSize: '0.88rem',
-                fontFamily: 'var(--mono)',
-              }}
-            >
-              No leads yet. Share your portfolio!
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {recentLeads.map((lead: Lead) => (
-                <div
-                  key={lead._id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 14px',
-                    background: 'var(--bg3)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div
-                      style={{
-                        width: '34px',
-                        height: '34px',
-                        background: 'var(--green-dim)',
-                        border: '1px solid var(--border-green)',
-                        borderRadius: '50%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontFamily: 'var(--mono)',
-                        fontSize: '0.72rem',
-                        color: 'var(--green)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {lead.name?.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text)' }}>
-                        {lead.name}
+            {openWorkItems.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] px-4 py-8 text-center">
+                <CheckCircle2 className="mb-2 h-6 w-6 text-emerald-500" aria-hidden="true" />
+                <p className="text-sm font-medium text-[var(--ink-secondary)]">
+                  No open work items
+                </p>
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  Add milestones inside Projects &amp; R&amp;D OS.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {openWorkItems.map((item) => (
+                  <div
+                    key={item._id}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-sm font-semibold text-[var(--ink-primary)]">
+                        {item.title}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text3)' }}>{lead.email}</div>
+                      <span
+                        className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                          priorityTone[item.priority] ?? priorityTone.medium
+                        }`}
+                      >
+                        {item.priority}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2 font-mono text-[10px] text-[var(--ink-muted)] uppercase">
+                      <span>{item.type}</span>
+                      <span>&middot;</span>
+                      <span>{item.status.replace('_', ' ')}</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--mono)',
-                        fontSize: '0.6rem',
-                        padding: '3px 8px',
-                        borderRadius: '4px',
-                        textTransform: 'uppercase',
-                        background: lead.status === 'new' ? 'var(--green-dim)' : 'var(--bg2)',
-                        color: lead.status === 'new' ? 'var(--green)' : 'var(--text3)',
-                        border: `1px solid ${lead.status === 'new' ? 'var(--border-green)' : 'var(--border)'}`,
-                      }}
-                    >
-                      {lead.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Recent Partner Inquiries */}
+        {isOps && (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--ink-muted)] uppercase">
+                Partner CRM Inbox
+              </div>
+              <Link
+                href="/admin/leads"
+                className="font-mono text-[11px] font-semibold text-[var(--accent)] no-underline hover:underline"
+              >
+                All Leads &rarr;
+              </Link>
             </div>
-          )}
-        </div>
+            {recentLeads.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[var(--border-subtle)] px-4 py-8 text-center font-mono text-xs text-[var(--ink-muted)]">
+                No partnership inquiries yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {recentLeads.map((lead) => (
+                  <div
+                    key={lead._id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                        {lead.name}
+                        {lead.organization ? (
+                          <span className="font-normal text-[var(--ink-muted)]">
+                            {' '}
+                            &middot; {lead.organization}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="truncate text-xs text-[var(--ink-muted)]">
+                        {lead.subject || lead.email}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={`rounded px-2 py-0.5 font-mono text-[10px] uppercase ${
+                          lead.status === 'new'
+                            ? 'bg-[var(--accent-tint)] text-[var(--accent)]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {lead.stage || lead.status}
+                      </span>
+                      {lead.inquiryType && (
+                        <span className="font-mono text-[9px] text-[var(--ink-muted)] uppercase">
+                          {lead.inquiryType}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

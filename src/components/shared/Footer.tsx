@@ -48,10 +48,10 @@ function GitHubIcon() {
 }
 
 const SOCIAL_BUTTON_CLASS =
-  'inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 no-underline transition-colors duration-200 hover:border-slate-900 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+  'inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] no-underline transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
 
 const NAV_LINK_CLASS =
-  'text-[15px] leading-relaxed text-slate-600 no-underline transition-colors duration-150 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+  'text-[15px] leading-relaxed text-[var(--ink-secondary)] no-underline transition-colors duration-150 hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -112,7 +112,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="border-t border-slate-200/80 bg-white text-slate-600 print:hidden">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] print:hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-10 py-14 sm:py-16 lg:grid-cols-12">
           <div className="flex flex-col items-start gap-6 lg:col-span-5">
@@ -140,7 +140,9 @@ export default function Footer() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             <div>
-              <h3 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">Explore</h3>
+              <h3 className="mb-4 text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
+                Explore
+              </h3>
               <ul className="flex list-none flex-col gap-3">
                 {FOOTER_NAVIGATION.explore.map((item) => (
                   <li key={item.label}>
@@ -153,7 +155,9 @@ export default function Footer() {
             </div>
 
             <div>
-              <h3 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">Research</h3>
+              <h3 className="mb-4 text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
+                Research
+              </h3>
               <ul className="flex list-none flex-col gap-3">
                 {FOOTER_NAVIGATION.research.map((item) => (
                   <li key={item.label}>
@@ -166,7 +170,9 @@ export default function Footer() {
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <h3 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">Legal</h3>
+              <h3 className="mb-4 text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
+                Legal
+              </h3>
               <ul className="flex list-none flex-col gap-3">
                 {FOOTER_NAVIGATION.legal.map((item) => (
                   <li key={item.label}>
@@ -179,7 +185,7 @@ export default function Footer() {
                   <button
                     type="button"
                     onClick={handleBackToTop}
-                    className="group inline-flex cursor-pointer items-center gap-1.5 text-[15px] leading-relaxed text-slate-600 transition-colors duration-150 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    className="group inline-flex cursor-pointer items-center gap-1.5 text-[15px] leading-relaxed text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <span>Back to top</span>
                     <ArrowUp
@@ -194,7 +200,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-2.5 border-t border-slate-200/80 py-7 text-center text-sm text-slate-500 sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] py-7 text-center text-sm text-[var(--ink-muted)] sm:flex-row sm:text-left">
           <p>
             © {year} {STUDIO_BRAND.name}. All rights reserved.
           </p>

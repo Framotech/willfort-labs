@@ -4,7 +4,10 @@ import BlogManager from '@/components/admin/BlogManager';
 export default function AdminBlogPage() {
   return (
     <div>
-      <AdminHeader title="Blog Posts" subtitle="Manage your knowledge base" />
+      <AdminHeader
+        title="Research & Publishing"
+        subtitle="Author DeepMinds research papers, clinical briefs, architecture notes, and technical posts for /research."
+      />
       <BlogManager />
     </div>
   );
