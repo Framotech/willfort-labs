@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface Event {
   _id: string;
@@ -43,6 +44,7 @@ const typeEmojis: Record<string, string> = {
 export default function EventsManager() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Event | null>(null);
   const [form, setForm] = useState({
@@ -63,10 +65,16 @@ export default function EventsManager() {
   });
 
   const fetchEvents = useCallback(async () => {
-    const res = await fetch('/api/events');
-    const data = await res.json();
-    setEvents(Array.isArray(data) ? data : []);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/events');
+      const data = await parseApiJson<Event[]>(res, 'Failed to load events');
+      setEvents(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load events');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -78,6 +86,7 @@ export default function EventsManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const payload = {
       ...form,
       tags: form.tags
@@ -87,21 +96,38 @@ export default function EventsManager() {
     };
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `/api/events/${editing._id}` : '/api/events';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchEvents();
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save event'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      resetForm();
+      await fetchEvents();
+    } catch {
+      setError('Network error while saving event.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this event?')) return;
-    await fetch(`/api/events/${id}`, { method: 'DELETE' });
-    fetchEvents();
+    setError(null);
+    try {
+      const res = await fetch(`/api/events/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete event'));
+        return;
+      }
+      await fetchEvents();
+    } catch {
+      setError('Network error while deleting event.');
+    }
   };
 
   const handleEdit = (event: Event) => {
@@ -173,6 +199,14 @@ export default function EventsManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {events.length} events · {events.filter((e) => e.published).length} published

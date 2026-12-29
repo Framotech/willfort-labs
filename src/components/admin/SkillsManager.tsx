@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface Skill {
   _id: string;
@@ -16,6 +17,7 @@ const categories = ['Frontend', 'Backend', 'DevOps', 'Database', 'Blockchain', '
 export default function SkillsManager() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Skill | null>(null);
   const [form, setForm] = useState({
@@ -28,10 +30,16 @@ export default function SkillsManager() {
 
   const fetchSkills = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/skills');
-    const data = await res.json();
-    setSkills(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/skills');
+      const data = await parseApiJson<Skill[]>(res, 'Failed to load skills');
+      setSkills(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load skills');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -43,23 +51,41 @@ export default function SkillsManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `/api/skills/${editing._id}` : '/api/skills';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchSkills();
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save skill'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      resetForm();
+      await fetchSkills();
+    } catch {
+      setError('Network error while saving skill.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this skill?')) return;
-    await fetch(`/api/skills/${id}`, { method: 'DELETE' });
-    fetchSkills();
+    setError(null);
+    try {
+      const res = await fetch(`/api/skills/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete skill'));
+        return;
+      }
+      await fetchSkills();
+    } catch {
+      setError('Network error while deleting skill.');
+    }
   };
 
   const handleEdit = (skill: Skill) => {
@@ -108,6 +134,14 @@ export default function SkillsManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {skills.length} skills registered

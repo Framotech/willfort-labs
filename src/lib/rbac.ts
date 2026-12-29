@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
+import { APP_ROLES, type AppRole } from '@/lib/domain-constants';
 
-export const APP_ROLES = ['founder_admin', 'team_member', 'instructor', 'student'] as const;
-export type AppRole = (typeof APP_ROLES)[number];
+export { APP_ROLES, type AppRole };
 
 export const FOUNDER_ONLY_ROLES: readonly AppRole[] = ['founder_admin'];
 export const OPERATIONS_ROLES: readonly AppRole[] = ['founder_admin', 'team_member'];

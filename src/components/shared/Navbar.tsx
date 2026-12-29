@@ -91,7 +91,7 @@ export default function Navbar() {
           <div className="ml-1 flex items-center gap-2.5">
             <ThemeSwitcher compact />
             <Link
-              href="/academy"
+              href="/academy/portal"
               aria-label="Academy Student Portal"
               title="Student Portal"
               className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
@@ -171,7 +171,7 @@ export default function Navbar() {
 
           <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
             <Link
-              href="/academy"
+              href="/academy/portal"
               onClick={() => setOpenPath(null)}
               aria-label="Academy Student Portal"
               className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg py-2 text-lg font-medium no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${

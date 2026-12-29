@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 
 interface SiteConfigForm {
   name: string;
@@ -14,7 +15,9 @@ interface SiteConfigForm {
   github: string;
   twitter: string;
   linkedin: string;
+  youtube: string;
   website: string;
+  theme: 'light' | 'dark' | 'system';
   seoTitle: string;
   seoDesc: string;
   showBlog: boolean;
@@ -23,22 +26,24 @@ interface SiteConfigForm {
   showHireMe: boolean;
 }
 
-type SocialKey = 'github' | 'twitter' | 'linkedin' | 'website';
+type SocialKey = 'github' | 'twitter' | 'linkedin' | 'youtube' | 'website';
 type FeatureKey = 'showBlog' | 'showVideos' | 'showCourses' | 'showHireMe';
 
 const defaultForm: SiteConfigForm = {
-  name: '',
-  title: '',
+  name: 'Willfort Labs',
+  title: 'Applied Technology & Scientific Research Firm',
   bio: '',
   email: '',
-  location: '',
+  location: 'Accra, Ghana',
   availability: 'open',
   avatar: '',
   resume: '',
   github: 'https://github.com/Framotech',
   twitter: '',
   linkedin: 'https://www.linkedin.com/in/francisamoako',
-  website: '',
+  youtube: '',
+  website: 'https://willfortlabs.com',
+  theme: 'system',
   seoTitle: '',
   seoDesc: '',
   showBlog: true,
@@ -47,291 +52,267 @@ const defaultForm: SiteConfigForm = {
   showHireMe: true,
 };
 
+const INPUT_CLASS =
+  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS =
+  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+
 export default function SettingsManager() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<SiteConfigForm>(defaultForm);
 
   const fetchConfig = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/config');
-    const data = await res.json();
-    if (data && !data.error) setForm(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/config');
+      const data = await parseApiJson<Partial<SiteConfigForm>>(res, 'Failed to load firm settings');
+      setForm({ ...defaultForm, ...data });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load firm settings');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    const loadConfig = async () => {
+    const load = async () => {
       await fetchConfig();
     };
-    loadConfig();
+    void load();
   }, [fetchConfig]);
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
-    await fetch('/api/config', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setError(null);
+    setSaved(false);
+    try {
+      const res = await fetch('/api/config', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save firm settings'));
+        return;
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3500);
+    } catch {
+      setError('Network error while saving firm settings.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const inputStyle = {
-    width: '100%',
-    padding: '10px 14px',
-    background: 'var(--bg3)',
-    border: '1px solid var(--border)',
-    borderRadius: '8px',
-    color: 'var(--text)',
-    fontSize: '0.88rem',
-    fontFamily: 'var(--sans)',
-    outline: 'none',
-  };
-
-  const labelStyle = {
-    display: 'block' as const,
-    fontFamily: 'var(--mono)',
-    fontSize: '0.62rem',
-    color: 'var(--text3)',
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.1em',
-    marginBottom: '6px',
-  };
-
-  const sectionTitle = (title: string) => (
-    <div
-      style={{
-        fontFamily: 'var(--mono)',
-        fontSize: '0.65rem',
-        color: 'var(--green)',
-        textTransform: 'uppercase',
-        letterSpacing: '0.15em',
-        marginBottom: '1rem',
-        paddingBottom: '0.5rem',
-        borderBottom: '1px solid var(--border)',
-      }}
-    >
-      {title}
-    </div>
-  );
-
-  if (loading)
+  if (loading) {
     return (
-      <div
-        style={{
-          textAlign: 'center',
-          padding: '4rem',
-          fontFamily: 'var(--mono)',
-          color: 'var(--text3)',
-        }}
-      >
-        Loading settings...
+      <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
+        Loading firm settings...
       </div>
     );
+  }
 
   const socials: { key: SocialKey; label: string }[] = [
     { key: 'github', label: 'GitHub' },
-    { key: 'twitter', label: 'Twitter / X' },
     { key: 'linkedin', label: 'LinkedIn' },
-    { key: 'website', label: 'Website' },
+    { key: 'youtube', label: 'YouTube (Academy Channel)' },
+    { key: 'twitter', label: 'Twitter / X' },
+    { key: 'website', label: 'Official Website' },
   ];
 
   const features: { key: FeatureKey; label: string }[] = [
-    { key: 'showBlog', label: 'Show Blog' },
-    { key: 'showVideos', label: 'Show Videos' },
-    { key: 'showCourses', label: 'Show Courses' },
-    { key: 'showHireMe', label: 'Show Hire Me' },
+    { key: 'showBlog', label: 'Show DeepMinds Research' },
+    { key: 'showVideos', label: 'Show Video Library' },
+    { key: 'showCourses', label: 'Show Willfort Academy' },
+    { key: 'showHireMe', label: 'Show Partnerships Intake' },
   ];
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '800px' }}>
-      <form
-        onSubmit={handleSave}
-        style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}
-      >
-        {/* Identity */}
-        <div>
-          {sectionTitle('Identity')}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+    <div className="max-w-3xl space-y-6 p-6 lg:p-8">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSave} className="space-y-8">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            Institutional Identity
+          </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label style={labelStyle}>Display Name</label>
+                <label className={LABEL_CLASS}>Firm / Display Name</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
               <div>
-                <label style={labelStyle}>Professional Title</label>
+                <label className={LABEL_CLASS}>Institutional Tagline</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                 />
               </div>
             </div>
             <div>
-              <label style={labelStyle}>Bio</label>
+              <label className={LABEL_CLASS}>Mission Bio</label>
               <textarea
-                style={{ ...inputStyle, minHeight: '100px', resize: 'vertical' }}
+                className={`${INPUT_CLASS} min-h-[96px] resize-y`}
                 value={form.bio}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
               />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label style={labelStyle}>Email</label>
+                <label className={LABEL_CLASS}>Contact Email</label>
                 <input
                   type="email"
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
               </div>
               <div>
-                <label style={labelStyle}>Location</label>
+                <label className={LABEL_CLASS}>Headquarters</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
                 />
               </div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div>
-                <label style={labelStyle}>Avatar URL</label>
+                <label className={LABEL_CLASS}>Default Theme</label>
+                <select
+                  className={INPUT_CLASS}
+                  value={form.theme}
+                  onChange={(e) =>
+                    setForm({ ...form, theme: e.target.value as 'light' | 'dark' | 'system' })
+                  }
+                >
+                  <option value="light">Light Editorial</option>
+                  <option value="dark">Dark Lab</option>
+                  <option value="system">System Preference</option>
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className={LABEL_CLASS}>Avatar / Mark URL</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.avatar}
                   placeholder="https://..."
                   onChange={(e) => setForm({ ...form, avatar: e.target.value })}
                 />
               </div>
               <div>
-                <label style={labelStyle}>Resume URL</label>
+                <label className={LABEL_CLASS}>Founder Dossier URL</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form.resume}
                   placeholder="https://..."
                   onChange={(e) => setForm({ ...form, resume: e.target.value })}
                 />
               </div>
-            </div>
-            <div>
-              <label style={labelStyle}>Availability</label>
-              <select
-                style={inputStyle}
-                value={form.availability}
-                onChange={(e) => setForm({ ...form, availability: e.target.value })}
-              >
-                <option value="open">Open to work</option>
-                <option value="busy">Busy</option>
-                <option value="closed">Not available</option>
-              </select>
+              <div>
+                <label className={LABEL_CLASS}>Partnership Availability</label>
+                <select
+                  className={INPUT_CLASS}
+                  value={form.availability}
+                  onChange={(e) => setForm({ ...form, availability: e.target.value })}
+                >
+                  <option value="open">Open for Partnerships</option>
+                  <option value="busy">Limited Capacity</option>
+                  <option value="closed">Waitlist Only</option>
+                </select>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Socials */}
-        <div>
-          {sectionTitle('Social Links')}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            Social &amp; Distribution Channels
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {socials.map(({ key, label }) => (
               <div key={key}>
-                <label style={labelStyle}>{label}</label>
+                <label className={LABEL_CLASS}>{label}</label>
                 <input
-                  style={inputStyle}
+                  className={INPUT_CLASS}
                   value={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                   placeholder="https://..."
+                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                 />
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* SEO */}
-        <div>
-          {sectionTitle('SEO')}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            SEO &amp; Surface Flags
+          </div>
+          <div className="space-y-4">
             <div>
-              <label style={labelStyle}>SEO Title</label>
+              <label className={LABEL_CLASS}>SEO Title</label>
               <input
-                style={inputStyle}
+                className={INPUT_CLASS}
                 value={form.seoTitle}
                 onChange={(e) => setForm({ ...form, seoTitle: e.target.value })}
               />
             </div>
             <div>
-              <label style={labelStyle}>SEO Description</label>
+              <label className={LABEL_CLASS}>SEO Description</label>
               <textarea
-                style={{ ...inputStyle, minHeight: '80px', resize: 'vertical' }}
+                className={`${INPUT_CLASS} min-h-[76px] resize-y`}
                 value={form.seoDesc}
                 onChange={(e) => setForm({ ...form, seoDesc: e.target.value })}
               />
             </div>
-          </div>
-        </div>
-
-        {/* Feature flags */}
-        <div>
-          {sectionTitle('Feature Flags')}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            {features.map(({ key, label }) => (
-              <label
-                key={key}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  background: 'var(--bg2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '8px',
-                  padding: '1rem',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.checked })}
-                />
-                <div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>{label}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text3)' }}>
-                    {form[key] ? 'Visible on public site' : 'Hidden from public site'}
+            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+              {features.map(({ key, label }) => (
+                <label
+                  key={key}
+                  className="flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+                >
+                  <input
+                    type="checkbox"
+                    checked={form[key]}
+                    onChange={(e) => setForm({ ...form, [key]: e.target.checked })}
+                  />
+                  <div>
+                    <div className="text-sm font-semibold text-[var(--ink-primary)]">{label}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {form[key] ? 'Visible on public site' : 'Hidden from public site'}
+                    </div>
                   </div>
-                </div>
-              </label>
-            ))}
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Save */}
         <div>
           <button
             type="submit"
             disabled={saving}
-            style={{
-              padding: '13px 32px',
-              background: saved ? 'var(--green-dim)' : 'var(--green)',
-              color: saved ? 'var(--green)' : '#000',
-              fontWeight: 700,
-              fontSize: '0.95rem',
-              borderRadius: '8px',
-              border: saved ? '1px solid var(--border-green)' : 'none',
-              cursor: saving ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--sans)',
-              transition: 'all 0.3s',
-            }}
+            className="cursor-pointer rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
-            {saving ? 'Saving...' : saved ? '✓ Saved Successfully' : 'Save Settings'}
+            {saving ? 'Saving...' : saved ? 'Saved Successfully' : 'Save Firm Settings'}
           </button>
         </div>
       </form>

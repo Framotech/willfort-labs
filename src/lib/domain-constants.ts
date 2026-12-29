@@ -1,3 +1,6 @@
+export const APP_ROLES = ['founder_admin', 'team_member', 'instructor', 'student'] as const;
+export type AppRole = (typeof APP_ROLES)[number];
+
 export const SOLUTION_DOMAINS = [
   'Health & Clinical',
   'Scientific Tools',

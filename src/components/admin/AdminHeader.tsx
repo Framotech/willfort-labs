@@ -1,3 +1,5 @@
+import ThemeSwitcher from '@/components/shared/ThemeSwitcher';
+
 export default function AdminHeader({
   title,
   subtitle,
@@ -8,48 +10,20 @@ export default function AdminHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className="admin-header"
-      style={{
-        padding: '1.5rem 2rem',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        background: 'var(--bg)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10,
-      }}
-    >
-      <div className="admin-header__copy">
-        <div
-          style={{
-            fontFamily: 'var(--mono)',
-            fontSize: '0.65rem',
-            color: 'var(--text3)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.15em',
-            marginBottom: '4px',
-          }}
-        >
-          Admin OS · Control Room
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-6 py-4 backdrop-blur-md lg:px-8">
+      <div>
+        <div className="mb-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--ink-muted)] uppercase">
+          DevOS Pro · Willfort Labs Control Room
         </div>
-        <h1
-          style={{
-            fontSize: '1.4rem',
-            fontWeight: 700,
-            letterSpacing: '-0.01em',
-            color: 'var(--text)',
-          }}
-        >
+        <h1 className="text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
           {title}
         </h1>
-        {subtitle && (
-          <p style={{ fontSize: '0.85rem', color: 'var(--text3)', marginTop: '2px' }}>{subtitle}</p>
-        )}
+        {subtitle && <p className="mt-0.5 text-sm text-[var(--ink-muted)]">{subtitle}</p>}
       </div>
-      {action && <div className="admin-header__action">{action}</div>}
-    </div>
+      <div className="flex items-center gap-3">
+        <ThemeSwitcher compact />
+        {action && <div>{action}</div>}
+      </div>
+    </header>
   );
 }

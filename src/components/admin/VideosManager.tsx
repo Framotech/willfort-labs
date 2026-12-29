@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import AdminMediaUpload from '@/components/admin/AdminMediaUpload';
+import { parseApiJson, readApiError } from '@/lib/admin-client';
 import { resolveVideoThumbnail } from '@/lib/video';
 
 interface Video {
@@ -22,6 +23,7 @@ interface Video {
 export default function VideosManager() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Video | null>(null);
   const [form, setForm] = useState({
@@ -38,10 +40,16 @@ export default function VideosManager() {
 
   const fetchVideos = useCallback(async () => {
     setLoading(true);
-    const res = await fetch('/api/videos');
-    const data = await res.json();
-    setVideos(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const res = await fetch('/api/videos');
+      const data = await parseApiJson<Video[]>(res, 'Failed to load videos');
+      setVideos(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load videos');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -53,23 +61,41 @@ export default function VideosManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     const method = editing ? 'PUT' : 'POST';
     const url = editing ? `/api/videos/${editing._id}` : '/api/videos';
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setShowForm(false);
-    setEditing(null);
-    resetForm();
-    fetchVideos();
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to save video'));
+        return;
+      }
+      setShowForm(false);
+      setEditing(null);
+      resetForm();
+      await fetchVideos();
+    } catch {
+      setError('Network error while saving video.');
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this video?')) return;
-    await fetch(`/api/videos/${id}`, { method: 'DELETE' });
-    fetchVideos();
+    setError(null);
+    try {
+      const res = await fetch(`/api/videos/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setError(await readApiError(res, 'Failed to delete video'));
+        return;
+      }
+      await fetchVideos();
+    } catch {
+      setError('Network error while deleting video.');
+    }
   };
 
   const handleEdit = (video: Video) => {
@@ -125,6 +151,14 @@ export default function VideosManager() {
 
   return (
     <div style={{ padding: '2rem' }}>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
         <div style={{ fontFamily: 'var(--mono)', fontSize: '0.72rem', color: 'var(--text3)' }}>
           {videos.length} videos · {videos.filter((v) => v.published).length} published
