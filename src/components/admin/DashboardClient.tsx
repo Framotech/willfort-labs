@@ -249,12 +249,12 @@ export default function DashboardClient({
               <span>DevOS Pro Executive Console · Live Telemetry</span>
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Willfort Labs Operational Overview
+              Willfort Operational Overview
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
-              {telemetry.publishedProjects} live solutions · {telemetry.studioPublished} studio
+              {telemetry.publishedProjects} live products · {telemetry.studioPublished} studio
               showcases · {telemetry.enrollmentsTotal} Academy learners · {telemetry.postsPublished}{' '}
-              DeepMinds publications.
+              published stories.
             </p>
           </div>
 

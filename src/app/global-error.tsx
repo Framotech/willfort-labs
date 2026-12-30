@@ -12,7 +12,7 @@ export default function GlobalError({
       <body className="flex min-h-screen items-center justify-center bg-slate-50 px-4 text-slate-900 antialiased">
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
-            Willfort Labs
+            Willfort
           </p>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
             Application Error

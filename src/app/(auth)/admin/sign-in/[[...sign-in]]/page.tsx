@@ -3,7 +3,7 @@ import { SignIn } from '@clerk/nextjs';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Admin Sign In | Willfort Labs',
+  title: 'Admin Sign In | Willfort',
   robots: {
     index: false,
     follow: false,
@@ -22,10 +22,10 @@ export default function AdminSignInPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel auth-panel--intro" aria-labelledby="admin-access-title">
-        <Link href="/" className="auth-brand" aria-label="Return to Willfort Labs homepage">
-          <span className="auth-brand__mark">WL</span>
+        <Link href="/" className="auth-brand" aria-label="Return to Willfort homepage">
+          <span className="auth-brand__mark">W</span>
           <span>
-            willfort<span>·</span>labs
+            willfort
             <small>admin control room</small>
           </span>
         </Link>
@@ -35,7 +35,7 @@ export default function AdminSignInPage() {
             <span />
             Secure console
           </div>
-          <h1 id="admin-access-title">Administrator access for Willfort Labs.</h1>
+          <h1 id="admin-access-title">Administrator access for Willfort.</h1>
           <p>
             Manage projects, research posts, leads, courses, studio assets, and operational signals
             from one protected control surface.

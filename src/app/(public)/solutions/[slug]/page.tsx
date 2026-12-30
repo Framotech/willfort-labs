@@ -77,7 +77,7 @@ export default async function SolutionDetailPage({
         className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>All Solutions</span>
+        <span>All Products &amp; Solutions</span>
       </Link>
 
       <header className="mt-6 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm">
@@ -99,7 +99,7 @@ export default async function SolutionDetailPage({
             <span className="rounded-full bg-[var(--accent-tint)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
               {solution.domain || 'Enterprise Systems'}
             </span>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
               {solution.lifecycleStage || 'production'}
             </span>
             {solution.partnerName && (
@@ -165,8 +165,8 @@ export default async function SolutionDetailPage({
               key={metric}
               className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
-                Validated Outcome
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+                Key Outcome
               </p>
               <p className="mt-2 text-base font-semibold text-[var(--ink-primary)]">{metric}</p>
             </div>
@@ -178,7 +178,7 @@ export default async function SolutionDetailPage({
         <div className="space-y-8 lg:col-span-8">
           <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-7 sm:p-9">
             <h2 className="text-xl font-bold tracking-tight text-[var(--ink-primary)]">
-              Technical Case Study
+              Product Story &amp; Overview
             </h2>
             <div className="mt-4 whitespace-pre-wrap text-[15px] leading-[1.85] text-[var(--ink-secondary)]">
               {solution.caseStudy || solution.description}
@@ -190,7 +190,7 @@ export default async function SolutionDetailPage({
               <div className="flex items-center gap-2 text-[var(--accent)]">
                 <Layers className="h-5 w-5" aria-hidden="true" />
                 <h2 className="text-xl font-bold tracking-tight text-[var(--ink-primary)]">
-                  System Architecture
+                  How It Works
                 </h2>
               </div>
               <div className="mt-4 whitespace-pre-wrap text-[15px] leading-[1.85] text-[var(--ink-secondary)]">
@@ -202,8 +202,8 @@ export default async function SolutionDetailPage({
 
         <aside className="space-y-6 lg:col-span-4">
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              System Profile
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              Product Profile
             </h2>
             <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-sm">
               <div className="flex justify-between py-3">
@@ -235,14 +235,14 @@ export default async function SolutionDetailPage({
 
           {techStack.length > 0 && (
             <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-                Technology Stack
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Built With
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {techStack.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--ink-primary)]"
+                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--ink-primary)]"
                   >
                     {tag}
                   </span>
@@ -253,16 +253,16 @@ export default async function SolutionDetailPage({
 
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
             <h2 className="text-base font-bold text-[var(--ink-primary)]">
-              Interested in deploying a similar system?
+              Interested in building something similar?
             </h2>
             <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-              Discuss architecture, pilots, or institutional customization with Willfort Labs.
+              Talk with the Willfort team about custom products, pilots, or partnerships.
             </p>
             <Link
               href="/partnerships"
               className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--accent-hover)]"
             >
-              Start a Partnership Inquiry
+              Get in Touch
             </Link>
           </div>
         </aside>

@@ -12,7 +12,7 @@
 
 :root,
 html[data-theme='light'] {
-  /* Willfort Labs Light Editorial Tokens */
+  /* Willfort Light Editorial Tokens */
   --bg-canvas: #f8fafc;
   --bg-surface: #f1f5f9;
   --bg-elevated: #ffffff;
@@ -45,7 +45,7 @@ html[data-theme='light'] {
 }
 
 html[data-theme='dark'] {
-  /* Willfort Labs Dark Lab Tokens */
+  /* Willfort Dark Mode Tokens */
   --bg-canvas: #090d16;
   --bg-surface: #111827;
   --bg-elevated: #0f172a;

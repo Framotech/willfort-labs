@@ -9,7 +9,7 @@ import TeamMember from '@/models/TeamMember';
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'The mission, multidisciplinary DNA, and leadership behind Willfort Labs — combining clinical practice, health data science, supply-chain operations, and systems engineering.',
+    'Our mission is to build helpful technology, practical AI, and open learning experiences that empower people and organizations everywhere.',
 };
 
 interface PublicTeamMember {
@@ -23,30 +23,30 @@ interface PublicTeamMember {
   github: string | null;
 }
 
-const DISCIPLINES = [
+const COMPANY_PILLARS = [
   {
     code: '01',
-    title: 'Clinical Practice',
+    title: 'Helpful Products',
     detail:
-      'Direct bedside experience ensuring every healthcare and research tool respects real clinical urgency, patient safety, and calm decision-making.',
+      'Everyday digital platforms designed around clarity, speed, and reliability — helping people accomplish meaningful work without friction.',
   },
   {
     code: '02',
-    title: 'Health Data & Analytics',
+    title: 'Practical AI & Insights',
     detail:
-      'Evidence-led analysis and careful evaluation turning fragmented real-world records into clear, dependable guidance.',
+      'Thoughtful intelligence and real-world analytics that turn complex information into clear decisions across industries.',
   },
   {
     code: '03',
-    title: 'Operations & Supply Chain',
+    title: 'Business & Public Impact',
     detail:
-      'Practical business and logistics strategy so every solution removes everyday bottlenecks across clinics and growing enterprises.',
+      'Scalable tools for growing teams, supply networks, healthcare services, and public institutions building for the future.',
   },
   {
     code: '04',
-    title: 'Applied Product Design',
+    title: 'Open Learning',
     detail:
-      'Reliable, privacy-conscious digital platforms crafted for clarity, long-term dependability, and effortless daily use.',
+      'Accessible, hands-on education through Willfort Academy so learners and professionals anywhere can build real-world capability.',
   },
 ] as const;
 
@@ -54,14 +54,9 @@ const FALLBACK_TEAM: readonly PublicTeamMember[] = [
   {
     id: 'founder-francis-amoako',
     name: 'Francis Amoako',
-    title: 'Founder & Principal Director',
-    bio: 'Clinician, Health Data Scientist, Operations Strategist, and Product Builder leading Willfort Labs, DeepMinds research, and Willfort Academy.',
-    specialties: [
-      'Clinical Practice',
-      'Health Data Science',
-      'Operations & Supply Chain',
-      'Applied Innovation',
-    ],
+    title: 'Founder & Chief Executive',
+    bio: 'Technology builder, strategist, and educator leading Willfort — creating helpful digital products, practical AI tools, and Willfort Academy.',
+    specialties: ['Product Strategy', 'Applied AI', 'Operations', 'Digital Education'],
     avatar: '',
     linkedin: 'https://www.linkedin.com/in/francisamoako',
     github: 'https://github.com/Framotech',
@@ -92,8 +87,8 @@ async function getTeamMembers(): Promise<readonly PublicTeamMember[]> {
 
     return rows.map((row) => ({
       id: String(row._id),
-      name: row.name || 'Willfort Labs Member',
-      title: row.title || 'Research & Engineering',
+      name: row.name || 'Willfort Team Member',
+      title: row.title || 'Product & Innovation',
       bio: row.bio || '',
       specialties: Array.isArray(row.specialties) ? row.specialties : [],
       avatar: row.avatar || '',
@@ -112,24 +107,24 @@ export default async function AboutPage() {
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-          About Willfort Labs
+          About Willfort
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          An Applied Research, Innovation &amp; Learning Institution
+          Building helpful technology for people and organizations everywhere
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Willfort Labs works at the intersection of clinical care, scientific discovery,
-          organizational operations, and modern technology — designing practical solutions alongside
-          structured learning through Willfort Academy.
+          Willfort is a technology and learning company focused on making everyday work, discovery,
+          and growth simpler. From modern digital products and practical AI to open courses in
+          Willfort Academy, everything we build starts with real human needs.
         </p>
       </header>
 
-      <section aria-label="Multidisciplinary DNA" className="mt-14">
+      <section aria-label="What drives Willfort" className="mt-14">
         <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-          Our Multidisciplinary Foundation
+          How We Create Impact
         </h2>
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {DISCIPLINES.map((item) => (
+          {COMPANY_PILLARS.map((item) => (
             <div
               key={item.code}
               className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6"
@@ -152,10 +147,10 @@ export default async function AboutPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-              Leadership &amp; Team
+              Leadership &amp; People
             </h2>
             <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Clinicians, Researchers &amp; Practical Builders
+              Builders, Designers &amp; Educators
             </p>
           </div>
 
@@ -164,7 +159,7 @@ export default async function AboutPage() {
             className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
-            <span>View Founder Dossier</span>
+            <span>Founder Profile</span>
           </Link>
         </div>
 
@@ -186,7 +181,7 @@ export default async function AboutPage() {
                     />
                   </div>
                 ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-tint)] font-mono text-lg font-bold text-[var(--accent)]">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-tint)] text-lg font-bold text-[var(--accent)]">
                     {member.name
                       .split(' ')
                       .map((part) => part[0])
@@ -212,7 +207,7 @@ export default async function AboutPage() {
                   {member.specialties.map((spec) => (
                     <span
                       key={spec}
-                      className="rounded-md bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]"
+                      className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]"
                     >
                       {spec}
                     </span>
@@ -253,11 +248,11 @@ export default async function AboutPage() {
 
       <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 sm:flex-row sm:items-center sm:p-10">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Work With Us
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+            Work With Willfort
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Explore our applied systems or initiate a research collaboration.
+            Explore our products or start a conversation with our team.
           </h2>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -272,7 +267,7 @@ export default async function AboutPage() {
             href="/solutions"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--ink-primary)] no-underline hover:border-[var(--accent)]"
           >
-            <span>Explore Solutions</span>
+            <span>Explore Products</span>
           </Link>
         </div>
       </section>

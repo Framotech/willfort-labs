@@ -1,37 +1,37 @@
 import type { Metadata } from 'next';
-import { Compass, Cpu, FlaskConical, GraduationCap } from 'lucide-react';
+import { Compass, Globe2, GraduationCap, Sparkles } from 'lucide-react';
 import PartnershipsIntakeForm from '@/components/partnerships/PartnershipsIntakeForm';
 
 export const metadata: Metadata = {
   title: 'Partnerships',
   description:
-    'Collaborate with Willfort Labs on applied research, custom clinical and enterprise systems, institutional Academy training, and technical advisory.',
+    'Collaborate with Willfort on custom digital products, AI solutions, organizational Academy training, and strategic advisory.',
 };
 
 const ENGAGEMENT_TRACKS = [
   {
-    icon: FlaskConical,
-    title: 'Research Collaborations',
+    icon: Sparkles,
+    title: 'Custom Digital Products',
     summary:
-      'Joint scientific studies, clinical evaluation projects, public-health insights, and open publications with academic and healthcare partners.',
+      'End-to-end web platforms, AI assistants, and everyday software built for reliability, clarity, and real-world scale.',
   },
   {
-    icon: Cpu,
-    title: 'Custom Applied Solutions',
+    icon: Globe2,
+    title: 'Enterprise & Public Impact',
     summary:
-      'Thoughtfully designed platforms for healthcare teams, supply-chain visibility, connected monitoring, and dependable organizational workflows.',
+      'Thoughtfully designed platforms for growing businesses, logistics networks, healthcare services, and public organizations.',
   },
   {
     icon: GraduationCap,
-    title: 'Institutional Academy Training',
+    title: 'Academy & Team Training',
     summary:
-      'Structured learning cohorts across technology, data science, artificial intelligence, and enterprise leadership tailored for universities and teams.',
+      'Structured learning cohorts across AI, technology, data, and modern leadership tailored for schools, universities, and companies.',
   },
   {
     icon: Compass,
-    title: 'Strategic Advisory',
+    title: 'Strategy & AI Advisory',
     summary:
-      'Practical guidance on digital readiness, clinical workflow improvement, and data strategy grounded in real-world operations.',
+      'Practical guidance on product direction, digital transformation, and responsible AI adoption grounded in real operations.',
   },
 ] as const;
 
@@ -40,14 +40,14 @@ export default function PartnershipsPage() {
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-          Institutional Collaboration
+          Partner With Us
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          Partner With Willfort Labs
+          Work With Willfort
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          We partner with clinics, research groups, enterprises, and public institutions to design
-          dependable solutions, validate real-world evidence, and build lasting capability.
+          We partner with businesses, schools, nonprofits, and public organizations to build helpful
+          digital products, adopt practical AI, and train teams for the future.
         </p>
       </header>
 

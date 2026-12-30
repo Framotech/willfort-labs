@@ -72,14 +72,14 @@ export default function SolutionsCatalogClient({
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-          Willfort Labs · Applied Solutions
+          Willfort · Products &amp; Solutions
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          Solutions &amp; Real-World Case Studies
+          Helpful products built for everyday impact
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Clinical support tools, operational platforms, supply-chain insights, and research
-          prototypes designed for everyday reliability.
+          Digital platforms, practical AI tools, business software, and public-impact solutions
+          designed to make work and life simpler.
         </p>
       </header>
 
@@ -199,7 +199,7 @@ export default function SolutionsCatalogClient({
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[var(--accent-tint)] via-[var(--bg-surface)] to-[var(--accent-secondary-tint)] p-6">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
                       {item.division}
                     </span>
                     <span className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
@@ -252,7 +252,7 @@ export default function SolutionsCatalogClient({
                     {item.techStack.slice(0, 4).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]"
+                        className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]"
                       >
                         {tech}
                       </span>
@@ -293,7 +293,7 @@ export default function SolutionsCatalogClient({
             Custom Solutions
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
-            Need a clinical, research, or enterprise solution built for everyday impact?
+            Have a product idea or organizational challenge we can build together?
           </h2>
         </div>
         <Link

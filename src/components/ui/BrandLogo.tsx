@@ -17,17 +17,23 @@ export default function BrandLogo({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex shrink-0 items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+      className="group inline-flex shrink-0 items-center gap-2.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
       aria-label={`${STUDIO_BRAND.name} home`}
     >
       <Image
-        src={STUDIO_BRAND.logoSrc}
-        alt={STUDIO_BRAND.name}
-        width={172}
-        height={38}
+        src="/icon.png"
+        alt=""
+        width={36}
+        height={36}
         priority={priority}
-        className={`brand-logo-img ${className} w-auto shrink-0 object-contain`}
+        className={`${className} w-auto shrink-0 rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.03]`}
       />
+      <span
+        style={{ fontFamily: 'var(--font-display)' }}
+        className="text-[22px] font-bold tracking-[-0.03em] text-[var(--ink-primary)]"
+      >
+        {STUDIO_BRAND.name}
+      </span>
     </Link>
   );
 }

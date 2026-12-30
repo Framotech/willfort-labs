@@ -74,11 +74,11 @@ const FALLBACK_COURSES: readonly AcademyCourseItem[] = [
   },
   {
     id: 'track-ml',
-    title: 'Health & Operational Data Insights in Practice',
-    slug: 'health-operational-data-insights',
+    title: 'Applied Data Insights & Forecasting in Practice',
+    slug: 'applied-data-insights',
     thumbnail: '',
     description:
-      'Turn everyday clinical and operational records into clear forecasts, visual summaries, and confident team decisions.',
+      'Turn everyday business, customer, and operational records into clear forecasts, visual summaries, and confident team decisions.',
     track: 'Machine Learning & Data Science',
     level: 'Beginner',
     duration: '8 Weeks',

@@ -5,14 +5,14 @@ import { STUDIO_BRAND } from '@/data/landing';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How Willfort Labs collects, uses, safeguards, and retains information across our website, partnerships intake, and Willfort Academy.',
+    'How Willfort collects, uses, safeguards, and retains information across our website, partnerships intake, and Willfort Academy.',
 };
 
 export default function PrivacyPolicyPage() {
   return (
     <article className="mx-auto max-w-4xl px-4 pt-28 pb-20 sm:px-6">
       <header className="border-b border-[var(--border-subtle)] pb-8">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
           Governance &amp; Trust
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
@@ -40,10 +40,10 @@ export default function PrivacyPolicyPage() {
             2. How We Use Information
           </h2>
           <p className="mt-2">
-            Information is used solely to respond to research and engineering inquiries, deliver
+            Information is used solely to respond to partnership and product inquiries, deliver
             Willfort Academy courses and progress tracking, maintain platform security (including
-            abuse prevention and rate limiting), and improve our published technical resources. We
-            never sell personal data to third parties.
+            abuse prevention and rate limiting), and improve our products and resources. We never
+            sell personal data to third parties.
           </p>
         </section>
 
@@ -65,8 +65,8 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p className="mt-2">
             Access to inquiry records and internal operational systems is strictly limited to
-            authorized Willfort Labs personnel via server-side role-based access control. You may
-            request access, correction, or deletion of your personal data at any time by contacting{' '}
+            authorized Willfort personnel via server-side role-based access control. You may request
+            access, correction, or deletion of your personal data at any time by contacting{' '}
             <a
               href={`mailto:${STUDIO_BRAND.defaultEmail}`}
               className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"

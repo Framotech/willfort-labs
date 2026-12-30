@@ -47,26 +47,26 @@ const themeInitScript = `
 export const metadata: Metadata = {
   metadataBase: new URL(getPublicAppUrl()),
   title: {
-    default: 'Willfort Labs | Applied Research, Solutions & Academy',
-    template: '%s | Willfort Labs',
+    default: 'Willfort | Products, AI & Academy',
+    template: '%s | Willfort',
   },
   description:
-    'An applied research, healthcare innovation, and learning institution building practical solutions, original studies, and Willfort Academy programs.',
+    'Willfort builds helpful digital products, practical artificial intelligence, and accessible learning programs for people and organizations everywhere.',
   icons: {
     icon: '/icon.png',
     shortcut: '/icon.png',
     apple: '/icon.png',
   },
   openGraph: {
-    title: 'Willfort Labs | Applied Research, Solutions & Academy',
+    title: 'Willfort | Products, AI & Academy',
     description:
-      'An applied research, healthcare innovation, and learning institution building practical solutions, original studies, and Willfort Academy programs.',
+      'Willfort builds helpful digital products, practical artificial intelligence, and accessible learning programs for people and organizations everywhere.',
     images: [
       {
-        url: '/logo.png',
-        width: 1608,
-        height: 360,
-        alt: 'Willfort Labs',
+        url: '/icon.png',
+        width: 512,
+        height: 512,
+        alt: 'Willfort',
       },
     ],
   },

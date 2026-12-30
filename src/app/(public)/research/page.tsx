@@ -8,9 +8,9 @@ import { RESEARCH_TYPES, type ResearchType } from '@/lib/domain-constants';
 import Post from '@/models/Post';
 
 export const metadata: Metadata = {
-  title: 'Research',
+  title: 'Insights & Stories',
   description:
-    'DeepMinds research papers, clinical briefs, systems architecture notes, and field studies from Willfort Labs.',
+    'Stories, product perspectives, AI insights, and deep dives from the teams building at Willfort.',
 };
 
 interface RawPostRecord {
@@ -51,17 +51,17 @@ const FALLBACK_PUBLICATIONS: readonly ResearchPublication[] = STUDIO_RESEARCH_NO
   title: note.title,
   slug: note.id,
   researchType:
-    note.category === 'Clinical Care' || note.category === 'Clinical Design'
-      ? 'Clinical Brief'
-      : note.category === 'Research' || note.category === 'Methodology'
-        ? 'Research Paper'
+    note.category === 'AI & People' || note.category === 'Innovation'
+      ? 'Research Paper'
+      : note.category === 'Health & Care'
+        ? 'Clinical Brief'
         : 'Architecture Note',
   domain: note.category,
   abstract: note.excerpt,
   coverImage: note.image || '',
   readTime: note.readMinutes,
-  tags: [note.category, 'DeepMinds'],
-  publishedDate: 'Willfort DeepMinds',
+  tags: [note.category, 'Willfort'],
+  publishedDate: 'Willfort Insights',
   hasSlugPage: false,
 }));
 

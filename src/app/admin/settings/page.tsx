@@ -14,7 +14,7 @@ export default async function AdminSettingsPage() {
     <div>
       <AdminHeader
         title="Firm Settings"
-        subtitle="Configure Willfort Labs identity, institutional links, default theme, SEO metadata, and feature flags."
+        subtitle="Configure Willfort identity, company links, default theme, SEO metadata, and feature flags."
       />
       <SettingsManager />
     </div>
