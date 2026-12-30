@@ -71,9 +71,8 @@ interface EnrollmentRow {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
 
 const emptyForm = () => ({
   title: '',
@@ -572,11 +571,11 @@ export default function CoursesManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Slug</label>
+                  <label className={LABEL_CLASS}>URL Name</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.slug}
-                    placeholder="applied-ai-systems"
+                    placeholder="practical-ai-essentials"
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
                   />
                 </div>
@@ -750,26 +749,26 @@ export default function CoursesManager() {
                 <textarea
                   className={`${INPUT_CLASS} min-h-[76px] resize-y`}
                   value={form.outcomes}
-                  placeholder="Architect production inference pipelines&#10;Deploy containerized microservices"
+                  placeholder="Build practical AI workflows&#10;Present clear data insights to teams"
                   onChange={(e) => setForm({ ...form, outcomes: e.target.value })}
                 />
               </div>
 
-              {/* Structured LMS Modules Builder */}
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              {/* Structured Modules Builder */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <div>
-                    <div className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent)] uppercase">
-                      Native Student LMS Syllabus
+                    <div className="text-xs font-semibold text-[var(--accent)]">
+                      Course Modules &amp; Lessons
                     </div>
                     <p className="text-xs text-[var(--ink-muted)]">
-                      Structured modules and lessons rendered inside /academy/portal.
+                      Modules and lessons students follow inside the Student Portal.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={addModule}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Module
@@ -777,8 +776,8 @@ export default function CoursesManager() {
                 </div>
 
                 {form.modules.length === 0 ? (
-                  <p className="font-mono text-xs text-[var(--ink-muted)]">
-                    No structured modules yet. Add a module to enable native lesson tracking.
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    No modules yet. Add a module to organize lessons for students.
                   </p>
                 ) : (
                   <div className="space-y-4">
@@ -924,11 +923,11 @@ export default function CoursesManager() {
       {/* Courses Tab */}
       {activeTab === 'courses' ? (
         loading ? (
-          <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
             Loading courses...
           </div>
         ) : courses.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
             No courses yet. Click &ldquo;Add Course&rdquo; to publish to Willfort Academy.
           </div>
         ) : (
@@ -936,36 +935,36 @@ export default function CoursesManager() {
             {courses.map((course) => (
               <div
                 key={course._id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--border-green)]"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent)]/50"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                    <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                       {course.track || course.category}
                     </span>
-                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] uppercase">
+                    <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] capitalize text-[var(--ink-muted)]">
                       {course.enrollmentMode || 'native'}
                     </span>
                     <h3 className="text-base font-bold text-[var(--ink-primary)]">
                       {course.title}
                     </h3>
-                    <span className="font-mono text-xs font-bold text-[var(--accent)]">
-                      {course.price === 0 ? 'FREE' : `${course.currency || 'USD'} ${course.price}`}
+                    <span className="text-xs font-bold tabular-nums text-[var(--accent)]">
+                      {course.price === 0 ? 'Free' : `${course.currency || 'USD'} ${course.price}`}
                     </span>
                   </div>
                   <div className="mt-1 text-xs text-[var(--ink-muted)]">
                     {course.level} &middot; {course.duration || 'Self-paced'} &middot;{' '}
                     {course.modules?.length
-                      ? `${course.modules.length} structured modules`
+                      ? `${course.modules.length} modules`
                       : `${course.curriculum?.length || 0} syllabus items`}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                       course.published
-                        ? 'border-[var(--border-green)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                        ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)]'
                     }`}
                   >
@@ -974,14 +973,14 @@ export default function CoursesManager() {
                   <button
                     type="button"
                     onClick={() => handleEdit(course)}
-                    className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    className="cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   >
                     Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(course._id)}
-                    className="cursor-pointer rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                    className="cursor-pointer rounded-full border border-red-500/20 bg-red-500/10 px-3.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
                   >
                     Delete
                   </button>
@@ -1008,15 +1007,15 @@ export default function CoursesManager() {
           onError={setError}
         />
       ) : loadingLearners ? (
-        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          Loading enrolled learners...
+        <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
+          Loading enrolled students...
         </div>
       ) : (
         <div className="space-y-5">
           {courses.length > 0 && (
             <form
               onSubmit={handleManualEnroll}
-              className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-12"
+              className="grid grid-cols-1 gap-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-12"
             >
               <select
                 aria-label="Course to enroll student into"
@@ -1032,7 +1031,7 @@ export default function CoursesManager() {
               </select>
               <input
                 className={`${INPUT_CLASS} sm:col-span-4`}
-                placeholder="Student Clerk User ID (user_...)"
+                placeholder="Student Account ID"
                 value={enrollUserId}
                 onChange={(e) => setEnrollUserId(e.target.value)}
                 required
@@ -1040,22 +1039,22 @@ export default function CoursesManager() {
               <button
                 type="submit"
                 disabled={enrollingStudent}
-                className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 sm:col-span-3"
+                className="cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 sm:col-span-3"
               >
                 {enrollingStudent ? 'Enrolling...' : '+ Enroll Student'}
               </button>
             </form>
           )}
           {enrollments.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-              No learner enrollments yet.
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
+              No student enrollments yet.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <div className="overflow-x-auto rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--ink-muted)]">
                   <tr>
-                    <th className="px-4 py-3">Learner ID</th>
+                    <th className="px-4 py-3">Student ID</th>
                     <th className="px-4 py-3">Course</th>
                     <th className="px-4 py-3">Progress</th>
                     <th className="px-4 py-3">Status</th>
@@ -1070,7 +1069,7 @@ export default function CoursesManager() {
                         : String(row.courseId || 'Unknown course');
                     return (
                       <tr key={row._id}>
-                        <td className="px-4 py-3 font-mono text-xs text-[var(--ink-secondary)]">
+                        <td className="px-4 py-3 text-xs text-[var(--ink-secondary)]">
                           {row.clerkUserId}
                         </td>
                         <td className="px-4 py-3 font-medium text-[var(--ink-primary)]">
@@ -1084,17 +1083,17 @@ export default function CoursesManager() {
                                 style={{ width: `${row.progressPercent}%` }}
                               />
                             </div>
-                            <span className="font-mono text-xs text-[var(--ink-muted)]">
+                            <span className="text-xs tabular-nums text-[var(--ink-muted)]">
                               {row.progressPercent}%
                             </span>
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                          <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[var(--accent)]">
                             {row.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
+                        <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
                           {row.certificateId ? (
                             <span className="inline-flex items-center gap-1 text-emerald-500">
                               <Award className="h-3.5 w-3.5" />

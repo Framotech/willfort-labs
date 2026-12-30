@@ -25,9 +25,8 @@ interface Post {
 
 const CATEGORIES: readonly Post['category'][] = ['Article', 'Blog', 'Event', 'Hackathon'];
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
 
 const emptyForm = () => ({
   title: '',
@@ -179,9 +178,8 @@ export default function BlogManager() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="font-mono text-xs text-[var(--ink-muted)]">
-          {posts.length} publications &middot; {posts.filter((p) => p.published).length} live on
-          /research
+        <div className="text-sm text-[var(--ink-muted)]">
+          {posts.length} stories &middot; {posts.filter((p) => p.published).length} published
         </div>
         <button
           type="button"
@@ -191,19 +189,19 @@ export default function BlogManager() {
             setError(null);
             setShowForm(true);
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" />
-          New Publication
+          New Story
         </button>
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                {editing ? 'Edit Publication' : 'New DeepMinds Publication'}
+                {editing ? 'Edit Story' : 'New Story'}
               </h2>
               <button
                 type="button"
@@ -243,7 +241,7 @@ export default function BlogManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Slug *</label>
+                  <label className={LABEL_CLASS}>URL Name *</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.slug}
@@ -252,7 +250,7 @@ export default function BlogManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Research Type</label>
+                  <label className={LABEL_CLASS}>Format</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.researchType}
@@ -268,7 +266,7 @@ export default function BlogManager() {
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Domain</label>
+                  <label className={LABEL_CLASS}>Topic Area</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.domain}
@@ -284,11 +282,11 @@ export default function BlogManager() {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>Executive Abstract</label>
+                <label className={LABEL_CLASS}>Short Summary</label>
                 <textarea
                   className={`${INPUT_CLASS} min-h-[76px] resize-y`}
                   value={form.abstract}
-                  placeholder="Concise summary displayed on /research cards and article headers..."
+                  placeholder="Brief overview shown on story cards and headers..."
                   onChange={(e) => setForm({ ...form, abstract: e.target.value })}
                 />
               </div>
@@ -312,18 +310,18 @@ export default function BlogManager() {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>Body (Markdown supported)</label>
+                <label className={LABEL_CLASS}>Article Content</label>
                 <textarea
-                  className={`${INPUT_CLASS} min-h-[180px] resize-y font-mono text-xs`}
+                  className={`${INPUT_CLASS} min-h-[180px] resize-y text-sm`}
                   value={form.body}
                   onChange={(e) => setForm({ ...form, body: e.target.value })}
                 />
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>Citations / References (one per line)</label>
+                <label className={LABEL_CLASS}>References &amp; Sources (one per line)</label>
                 <textarea
-                  className={`${INPUT_CLASS} min-h-[76px] resize-y font-mono text-xs`}
+                  className={`${INPUT_CLASS} min-h-[76px] resize-y text-sm`}
                   value={form.citations}
                   placeholder="Amoako, F. (2026). Designing Helpful AI Products. Willfort."
                   onChange={(e) => setForm({ ...form, citations: e.target.value })}
@@ -332,7 +330,7 @@ export default function BlogManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Legacy Category</label>
+                  <label className={LABEL_CLASS}>Category</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.category}
@@ -384,21 +382,21 @@ export default function BlogManager() {
                   checked={form.published}
                   onChange={(e) => setForm({ ...form, published: e.target.checked })}
                 />
-                Published on /research
+                Publish on website
               </label>
 
               <div className="flex gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                  className="flex-1 cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : editing ? 'Update Publication' : 'Save Publication'}
+                  {saving ? 'Saving...' : editing ? 'Update Story' : 'Save Story'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink-secondary)]"
+                  className="cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink-secondary)]"
                 >
                   Cancel
                 </button>
@@ -409,42 +407,40 @@ export default function BlogManager() {
       )}
 
       {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          Loading publications...
-        </div>
+        <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading stories...</div>
       ) : posts.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          No publications yet. Click &ldquo;New Publication&rdquo; to publish to DeepMinds.
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
+          No stories yet. Click &ldquo;New Story&rdquo; to share your first update.
         </div>
       ) : (
         <div className="space-y-3">
           {posts.map((post) => (
             <div
               key={post._id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--border-green)]"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent)]/50"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                  <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                     {post.researchType || post.category}
                   </span>
                   {post.domain && (
-                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                    <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] text-[var(--ink-muted)]">
                       {post.domain}
                     </span>
                   )}
                   <h3 className="text-base font-bold text-[var(--ink-primary)]">{post.title}</h3>
                 </div>
-                <div className="mt-1 font-mono text-xs text-[var(--ink-muted)]">
+                <div className="mt-1 text-xs text-[var(--ink-muted)]">
                   /research/{post.slug} &middot; {post.readTime} min read
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     post.published
-                      ? 'border-[var(--border-green)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                      ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)]'
                   }`}
                 >

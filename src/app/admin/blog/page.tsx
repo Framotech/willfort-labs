@@ -5,8 +5,8 @@ export default function AdminBlogPage() {
   return (
     <div>
       <AdminHeader
-        title="Research & Publishing"
-        subtitle="Author DeepMinds research papers, clinical briefs, architecture notes, and technical posts for /research."
+        title="Stories & Insights"
+        subtitle="Write and publish stories, product perspectives, and insights for Willfort."
       />
       <BlogManager />
     </div>

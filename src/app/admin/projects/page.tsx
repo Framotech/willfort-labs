@@ -13,8 +13,8 @@ export default async function AdminProjectsPage() {
   return (
     <div>
       <AdminHeader
-        title="Projects & R&D OS"
-        subtitle="Manage applied engineering builds, milestones, tasks, and public /solutions showcase visibility."
+        title="Products"
+        subtitle="Manage Willfort products, case studies, tasks, and public showcase visibility."
       />
       <ProjectsManager />
     </div>

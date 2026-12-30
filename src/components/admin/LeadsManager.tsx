@@ -74,7 +74,7 @@ export default function LeadsManager() {
   };
 
   const deleteLead = async (id: string) => {
-    if (!confirm('Delete this inquiry from Partner CRM?')) return;
+    if (!confirm('Delete this inquiry?')) return;
     setError(null);
     try {
       const res = await fetch(`/api/leads/${id}`, { method: 'DELETE' });
@@ -108,7 +108,7 @@ export default function LeadsManager() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="font-mono text-xs text-[var(--ink-muted)]">
+        <div className="text-sm text-[var(--ink-muted)]">
           Showing {filteredLeads.length} of {leads.length} inquiries
         </div>
         <div className="flex flex-wrap gap-2">
@@ -116,9 +116,9 @@ export default function LeadsManager() {
             aria-label="Filter by inquiry type"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]"
           >
-            <option value="all">All Inquiry Tracks</option>
+            <option value="all">All Categories</option>
             {INQUIRY_TYPES.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -126,12 +126,12 @@ export default function LeadsManager() {
             ))}
           </select>
           <select
-            aria-label="Filter by deal stage"
+            aria-label="Filter by stage"
             value={filterStage}
             onChange={(e) => setFilterStage(e.target.value)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--ink-primary)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]"
           >
-            <option value="all">All Deal Stages</option>
+            <option value="all">All Stages</option>
             {DEAL_STAGES.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -145,11 +145,11 @@ export default function LeadsManager() {
         {/* Leads List */}
         <div className="space-y-2.5 lg:col-span-5">
           {loading ? (
-            <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-              Loading Partner CRM...
+            <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
+              Loading inquiries...
             </div>
           ) : filteredLeads.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center font-mono text-xs text-[var(--ink-muted)]">
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-10 text-center text-sm text-[var(--ink-muted)]">
               No matching inquiries.
             </div>
           ) : (
@@ -160,17 +160,17 @@ export default function LeadsManager() {
                   key={lead._id}
                   type="button"
                   onClick={() => setSelected(lead)}
-                  className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-colors ${
+                  className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition-colors ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-green)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent)]/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="truncate font-semibold text-[var(--ink-primary)]">
                       {lead.name}
                     </div>
-                    <span className="shrink-0 rounded bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                    <span className="shrink-0 rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[var(--accent)]">
                       {lead.stage || lead.status}
                     </span>
                   </div>
@@ -183,7 +183,7 @@ export default function LeadsManager() {
                   <div className="mt-1 truncate text-xs text-[var(--ink-muted)]">
                     {lead.subject || lead.email}
                   </div>
-                  <div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-[var(--ink-muted)] uppercase">
+                  <div className="mt-2 flex items-center gap-2 text-[11px] capitalize text-[var(--ink-muted)]">
                     <span>{lead.inquiryType || 'general'}</span>
                     <span>&middot;</span>
                     <span>{lead.status}</span>
@@ -195,10 +195,10 @@ export default function LeadsManager() {
         </div>
 
         {/* Lead Detail Panel */}
-        <div className="sticky top-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 lg:col-span-7">
+        <div className="sticky top-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 lg:col-span-7">
           {!selected ? (
-            <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
-              Select an inquiry to inspect details and update pipeline stage.
+            <div className="py-16 text-center text-sm text-[var(--ink-muted)]">
+              Select an inquiry to view the message and update its status.
             </div>
           ) : (
             <div className="space-y-5">
@@ -219,7 +219,7 @@ export default function LeadsManager() {
                         {selected.organization}
                       </span>
                     )}
-                    <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                    <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[var(--accent)]">
                       {selected.inquiryType || 'general'}
                     </span>
                   </div>
@@ -227,7 +227,7 @@ export default function LeadsManager() {
                 <button
                   type="button"
                   onClick={() => deleteLead(selected._id)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-500/20 bg-red-500/10 px-3.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -236,9 +236,7 @@ export default function LeadsManager() {
 
               {selected.subject && (
                 <div>
-                  <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-                    Subject
-                  </div>
+                  <div className="mb-1 text-xs font-semibold text-[var(--ink-muted)]">Subject</div>
                   <div className="text-sm font-medium text-[var(--ink-primary)]">
                     {selected.subject}
                   </div>
@@ -246,19 +244,15 @@ export default function LeadsManager() {
               )}
 
               <div>
-                <div className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-                  Inquiry Brief
-                </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed whitespace-pre-wrap text-[var(--ink-secondary)]">
+                <div className="mb-1.5 text-xs font-semibold text-[var(--ink-muted)]">Message</div>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed whitespace-pre-wrap text-[var(--ink-secondary)]">
                   {selected.message}
                 </div>
               </div>
 
               {/* Pipeline Stage */}
               <div>
-                <div className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-                  Deal Stage
-                </div>
+                <div className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">Stage</div>
                 <div className="flex flex-wrap gap-2">
                   {DEAL_STAGES.map((stage) => {
                     const active = (selected.stage || 'new') === stage;
@@ -267,7 +261,7 @@ export default function LeadsManager() {
                         key={stage}
                         type="button"
                         onClick={() => updateLead(selected._id, { stage })}
-                        className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs uppercase transition-colors ${
+                        className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
                           active
                             ? 'border-[var(--accent)] bg-[var(--accent-tint)] font-semibold text-[var(--accent)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -282,9 +276,7 @@ export default function LeadsManager() {
 
               {/* Inbox Status */}
               <div>
-                <div className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-                  Inbox Status
-                </div>
+                <div className="mb-2 text-xs font-semibold text-[var(--ink-muted)]">Status</div>
                 <div className="flex flex-wrap gap-2">
                   {(['new', 'read', 'replied', 'archived'] as const).map((status) => {
                     const active = selected.status === status;
@@ -293,7 +285,7 @@ export default function LeadsManager() {
                         key={status}
                         type="button"
                         onClick={() => updateLead(selected._id, { status })}
-                        className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs uppercase transition-colors ${
+                        className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
                           active
                             ? 'border-[var(--accent)] bg-[var(--accent)] font-semibold text-white'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'

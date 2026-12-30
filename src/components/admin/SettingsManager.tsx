@@ -53,9 +53,8 @@ const defaultForm: SiteConfigForm = {
 };
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
 
 export default function SettingsManager() {
   const [loading, setLoading] = useState(true);
@@ -111,25 +110,23 @@ export default function SettingsManager() {
 
   if (loading) {
     return (
-      <div className="py-16 text-center font-mono text-xs text-[var(--ink-muted)]">
-        Loading firm settings...
-      </div>
+      <div className="py-16 text-center text-sm text-[var(--ink-muted)]">Loading settings...</div>
     );
   }
 
   const socials: { key: SocialKey; label: string }[] = [
     { key: 'github', label: 'GitHub' },
     { key: 'linkedin', label: 'LinkedIn' },
-    { key: 'youtube', label: 'YouTube (Academy Channel)' },
-    { key: 'twitter', label: 'Twitter / X' },
-    { key: 'website', label: 'Official Website' },
+    { key: 'youtube', label: 'YouTube' },
+    { key: 'twitter', label: 'X (Twitter)' },
+    { key: 'website', label: 'Website' },
   ];
 
   const features: { key: FeatureKey; label: string }[] = [
-    { key: 'showBlog', label: 'Show DeepMinds Research' },
-    { key: 'showVideos', label: 'Show Video Library' },
+    { key: 'showBlog', label: 'Show Stories & Insights' },
+    { key: 'showVideos', label: 'Show Videos' },
     { key: 'showCourses', label: 'Show Willfort Academy' },
-    { key: 'showHireMe', label: 'Show Partnerships Intake' },
+    { key: 'showHireMe', label: 'Show Partnerships Form' },
   ];
 
   return (
@@ -144,14 +141,14 @@ export default function SettingsManager() {
       )}
 
       <form onSubmit={handleSave} className="space-y-8">
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
-          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
-            Institutional Identity
+        <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-3 text-sm font-bold text-[var(--ink-primary)]">
+            Brand Identity
           </div>
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className={LABEL_CLASS}>Firm / Display Name</label>
+                <label className={LABEL_CLASS}>Company Name</label>
                 <input
                   className={INPUT_CLASS}
                   value={form.name}
@@ -159,7 +156,7 @@ export default function SettingsManager() {
                 />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Institutional Tagline</label>
+                <label className={LABEL_CLASS}>Tagline</label>
                 <input
                   className={INPUT_CLASS}
                   value={form.title}
@@ -202,9 +199,9 @@ export default function SettingsManager() {
                     setForm({ ...form, theme: e.target.value as 'light' | 'dark' | 'system' })
                   }
                 >
-                  <option value="light">Light Editorial</option>
-                  <option value="dark">Dark Lab</option>
-                  <option value="system">System Preference</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="system">Match Device</option>
                 </select>
               </div>
             </div>
@@ -243,9 +240,9 @@ export default function SettingsManager() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
-          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
-            Social &amp; Distribution Channels
+        <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-3 text-sm font-bold text-[var(--ink-primary)]">
+            Social &amp; Links
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {socials.map(({ key, label }) => (
@@ -262,13 +259,13 @@ export default function SettingsManager() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
-          <div className="mb-4 border-b border-[var(--border-subtle)] pb-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
-            SEO &amp; Surface Flags
+        <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6">
+          <div className="mb-4 border-b border-[var(--border-subtle)] pb-3 text-sm font-bold text-[var(--ink-primary)]">
+            Search &amp; Website Sections
           </div>
           <div className="space-y-4">
             <div>
-              <label className={LABEL_CLASS}>SEO Title</label>
+              <label className={LABEL_CLASS}>Search Preview Title</label>
               <input
                 className={INPUT_CLASS}
                 value={form.seoTitle}
@@ -276,7 +273,7 @@ export default function SettingsManager() {
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>SEO Description</label>
+              <label className={LABEL_CLASS}>Search Preview Description</label>
               <textarea
                 className={`${INPUT_CLASS} min-h-[76px] resize-y`}
                 value={form.seoDesc}
@@ -310,9 +307,9 @@ export default function SettingsManager() {
           <button
             type="submit"
             disabled={saving}
-            className="cursor-pointer rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="cursor-pointer rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
-            {saving ? 'Saving...' : saved ? 'Saved Successfully' : 'Save Firm Settings'}
+            {saving ? 'Saving...' : saved ? 'Saved' : 'Save Settings'}
           </button>
         </div>
       </form>

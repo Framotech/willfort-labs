@@ -5,8 +5,8 @@ export default function CVBuilderPage() {
   return (
     <div>
       <AdminHeader
-        title="AI CV Studio"
-        subtitle="Generate, preview, export, and share recruiter-grade CVs."
+        title="Profile & Bio"
+        subtitle="Create, preview, export, and share executive profiles and resumes."
       />
       <CVBuilderClient />
     </div>

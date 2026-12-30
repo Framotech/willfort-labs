@@ -13,8 +13,8 @@ export default async function AdminRevenuePage() {
   return (
     <div>
       <AdminHeader
-        title="Revenue OS"
-        subtitle="Track firm revenue across Willfort Academy, Applied Solutions, Research Grants, Advisory, and SaaS."
+        title="Finance"
+        subtitle="Track income, invoices, and payments across Willfort Academy, products, and services."
       />
       <RevenueManager />
     </div>

@@ -211,8 +211,8 @@ export default async function DashboardPage() {
   return (
     <div>
       <AdminHeader
-        title="Command Center"
-        subtitle="Executive operational telemetry across R&D delivery, Admin Studio, Willfort Academy LMS, and Partnerships."
+        title="Dashboard"
+        subtitle="Everything happening across Willfort products, Academy, Media Studio, and inquiries."
       />
       <DashboardClient
         role={role}

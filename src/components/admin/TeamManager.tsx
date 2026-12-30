@@ -22,9 +22,15 @@ interface TeamMemberRow {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
+
+const ROLE_DISPLAY: Record<AppRole, string> = {
+  founder_admin: 'Founder',
+  team_member: 'Team Member',
+  instructor: 'Instructor',
+  student: 'Student',
+};
 
 const emptyForm = () => ({
   clerkUserId: '',
@@ -160,9 +166,9 @@ export default function TeamManager() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="font-mono text-xs text-[var(--ink-muted)]">
+        <div className="text-sm text-[var(--ink-muted)]">
           {members.length} team profiles &middot; {members.filter((m) => m.showOnAbout).length}{' '}
-          displayed on /about
+          shown on About page
         </div>
         <button
           type="button"
@@ -172,25 +178,19 @@ export default function TeamManager() {
             setError(null);
             setShowForm(true);
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" />
           Add Team Member
         </button>
       </div>
 
-      {/* RBAC Hint */}
-      <div className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs text-[var(--ink-secondary)]">
+      {/* Access note */}
+      <div className="flex items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs text-[var(--ink-secondary)]">
         <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
         <p>
-          Access permissions are enforced server-side via Clerk{' '}
-          <code className="rounded bg-[var(--bg-surface)] px-1 py-0.5 font-mono">
-            publicMetadata.role
-          </code>{' '}
-          (<code className="font-mono">founder_admin</code>,{' '}
-          <code className="font-mono">team_member</code>,{' '}
-          <code className="font-mono">instructor</code>, <code className="font-mono">student</code>
-          ). Record each member&apos;s Clerk User ID here to keep roster ownership synchronized.
+          Team access levels (Founder, Team Member, Instructor) control which areas of Willfort
+          Pulse each person can manage. Add their Account ID below to link their profile.
         </p>
       </div>
 
@@ -232,11 +232,11 @@ export default function TeamManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Role Title *</label>
+                  <label className={LABEL_CLASS}>Job Title *</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.title}
-                    placeholder="Principal AI Systems Engineer"
+                    placeholder="Product Lead, Educator, Designer..."
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     required
                   />
@@ -245,7 +245,7 @@ export default function TeamManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>RBAC Role</label>
+                  <label className={LABEL_CLASS}>Access Role</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.role}
@@ -253,17 +253,17 @@ export default function TeamManager() {
                   >
                     {APP_ROLES.map((r) => (
                       <option key={r} value={r}>
-                        {r}
+                        {ROLE_DISPLAY[r]}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Clerk User ID</label>
+                  <label className={LABEL_CLASS}>Account ID</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.clerkUserId}
-                    placeholder="user_2..."
+                    placeholder="Optional account ID"
                     onChange={(e) => setForm({ ...form, clerkUserId: e.target.value })}
                   />
                 </div>
@@ -292,7 +292,7 @@ export default function TeamManager() {
                 <input
                   className={INPUT_CLASS}
                   value={form.specialties}
-                  placeholder="Biomedical Systems, ML Engineering, Distributed Cloud"
+                  placeholder="Product Design, AI Strategy, Education"
                   onChange={(e) => setForm({ ...form, specialties: e.target.value })}
                 />
               </div>
@@ -342,7 +342,7 @@ export default function TeamManager() {
                   checked={form.showOnAbout}
                   onChange={(e) => setForm({ ...form, showOnAbout: e.target.checked })}
                 />
-                Show on public /about leadership grid
+                Show on public About page
               </label>
 
               <div className="flex gap-3 pt-2">
@@ -367,19 +367,17 @@ export default function TeamManager() {
       )}
 
       {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          Loading team roster...
-        </div>
+        <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading team...</div>
       ) : members.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          No team members registered yet. Add leadership profiles to populate /about.
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
+          No team members added yet. Add profiles to feature them on the About page.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {members.map((member) => (
             <div
               key={member._id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
+              className="flex flex-col justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -387,8 +385,8 @@ export default function TeamManager() {
                     <h3 className="text-base font-bold text-[var(--ink-primary)]">{member.name}</h3>
                     <p className="text-xs text-[var(--ink-secondary)]">{member.title}</p>
                   </div>
-                  <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
-                    {member.role}
+                  <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+                    {ROLE_DISPLAY[member.role] || member.role}
                   </span>
                 </div>
                 {member.bio && (
@@ -401,7 +399,7 @@ export default function TeamManager() {
                     {member.specialties.map((spec) => (
                       <span
                         key={spec}
-                        className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]"
+                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] text-[var(--ink-muted)]"
                       >
                         {spec}
                       </span>
@@ -411,8 +409,8 @@ export default function TeamManager() {
               </div>
 
               <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
-                <span className="font-mono text-[10px] text-[var(--ink-muted)] uppercase">
-                  {member.showOnAbout ? 'Public on /about' : 'Internal only'}
+                <span className="text-xs font-medium text-[var(--ink-muted)]">
+                  {member.showOnAbout ? 'Visible on About page' : 'Internal only'}
                 </span>
                 <div className="flex items-center gap-2">
                   <button

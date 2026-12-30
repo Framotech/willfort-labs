@@ -9,9 +9,9 @@ import {
   CheckCircle2,
   ClipboardCheck,
   DollarSign,
-  FlaskConical,
   Inbox,
   Layers,
+  Newspaper,
   Palette,
   Sparkles,
   TrendingUp,
@@ -106,7 +106,7 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
           r={radius}
           fill="none"
           stroke="var(--border-subtle)"
-          strokeWidth="8"
+          strokeWidth="7"
         />
         <circle
           cx="44"
@@ -114,7 +114,7 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
           r={radius}
           fill="none"
           stroke="var(--accent)"
-          strokeWidth="8"
+          strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
@@ -122,10 +122,8 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-lg font-bold text-[var(--ink-primary)]">{clamped}%</span>
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-          {label}
-        </span>
+        <span className="text-lg font-bold tabular-nums text-[var(--ink-primary)]">{clamped}%</span>
+        <span className="text-[10px] font-medium text-[var(--ink-muted)]">{label}</span>
       </div>
     </div>
   );
@@ -161,44 +159,48 @@ export default function DashboardClient({
     {
       show: telemetry.ungradedSubmissions > 0,
       count: telemetry.ungradedSubmissions,
-      label: 'student submissions waiting for grades',
+      label: 'student assignments to grade',
       href: '/admin/courses',
-      tone: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+      tone: 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300',
     },
     {
       show: isOps && telemetry.newLeads > 0,
       count: telemetry.newLeads,
-      label: 'unread partner inquiries in CRM',
+      label: 'new inquiries to review',
       href: '/admin/leads',
-      tone: 'border-blue-500/30 bg-blue-500/10 text-[var(--accent)]',
+      tone: 'border-blue-500/25 bg-[var(--accent-tint)] text-[var(--accent)]',
     },
     {
       show: isFounder && telemetry.overdueRevenue > 0,
       count: `$${telemetry.overdueRevenue.toLocaleString()}`,
       label: 'overdue invoice balance',
       href: '/admin/revenue',
-      tone: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
+      tone: 'border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-400',
     },
     {
       show: isOps && telemetry.pendingTestimonials > 0,
       count: telemetry.pendingTestimonials,
-      label: 'testimonials awaiting approval',
+      label: 'reviews waiting for approval',
       href: '/admin/testimonials',
-      tone: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300',
+      tone: 'border-indigo-500/25 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300',
     },
   ].filter((item) => item.show);
 
   const revenueStreamRows = [
-    { label: 'Applied Solutions', value: telemetry.revenueStreams.solutions, color: 'bg-blue-500' },
+    {
+      label: 'Products & Solutions',
+      value: telemetry.revenueStreams.solutions,
+      color: 'bg-blue-500',
+    },
     { label: 'Willfort Academy', value: telemetry.revenueStreams.academy, color: 'bg-emerald-500' },
     {
-      label: 'Research Grants',
+      label: 'Grants & Research',
       value: telemetry.revenueStreams.research_grant,
       color: 'bg-indigo-500',
     },
     { label: 'Advisory', value: telemetry.revenueStreams.advisory, color: 'bg-amber-500' },
     {
-      label: 'SaaS & Other',
+      label: 'Subscriptions & Other',
       value: telemetry.revenueStreams.saas + telemetry.revenueStreams.other,
       color: 'bg-teal-500',
     },
@@ -206,15 +208,11 @@ export default function DashboardClient({
   const maxStreamValue = Math.max(...revenueStreamRows.map((r) => r.value), 1);
 
   const lifecycleRows = [
-    {
-      label: 'Production',
-      count: telemetry.lifecycleBreakdown.production,
-      color: 'bg-emerald-500',
-    },
+    { label: 'Live', count: telemetry.lifecycleBreakdown.production, color: 'bg-emerald-500' },
     { label: 'Pilot', count: telemetry.lifecycleBreakdown.pilot, color: 'bg-blue-500' },
     { label: 'Prototype', count: telemetry.lifecycleBreakdown.prototype, color: 'bg-indigo-500' },
-    { label: 'Research', count: telemetry.lifecycleBreakdown.research, color: 'bg-teal-500' },
-    { label: 'Ideation', count: telemetry.lifecycleBreakdown.ideation, color: 'bg-slate-400' },
+    { label: 'Exploring', count: telemetry.lifecycleBreakdown.research, color: 'bg-teal-500' },
+    { label: 'Ideas', count: telemetry.lifecycleBreakdown.ideation, color: 'bg-slate-400' },
   ];
   const maxLifecycle = Math.max(...lifecycleRows.map((r) => r.count), 1);
 
@@ -228,33 +226,34 @@ export default function DashboardClient({
   const maxFunnel = Math.max(...funnelRows.map((r) => r.count), 1);
 
   const priorityTone: Record<string, string> = {
-    critical: 'bg-red-500/15 text-red-500 border-red-500/30',
-    high: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
-    medium: 'bg-[var(--accent-tint)] text-[var(--accent)] border-[var(--border-green)]',
-    low: 'bg-[var(--bg-surface)] text-[var(--ink-muted)] border-[var(--border-subtle)]',
+    critical: 'bg-red-500/12 text-red-600 dark:text-red-400 border-red-500/25',
+    high: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25',
+    medium: 'bg-[var(--accent-tint)] text-[var(--accent)] border-transparent',
+    low: 'bg-[var(--bg-elevated)] text-[var(--ink-muted)] border-[var(--border-subtle)]',
   };
 
   return (
     <div className="space-y-6 p-6 lg:p-8">
-      {/* Executive Command Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-6 text-white shadow-sm sm:p-7">
+      {/* Calm Executive Welcome Banner */}
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xs sm:p-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl"
+          className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full opacity-60 blur-3xl"
+          style={{ background: 'var(--accent-tint)' }}
         />
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sky-300 backdrop-blur-xs">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-tint)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
               <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>DevOS Pro Executive Console · Live Telemetry</span>
+              <span>Willfort Pulse</span>
             </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Willfort Operational Overview
+            <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+              Willfort at a glance
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--ink-secondary)]">
               {telemetry.publishedProjects} live products · {telemetry.studioPublished} studio
-              showcases · {telemetry.enrollmentsTotal} Academy learners · {telemetry.postsPublished}{' '}
-              published stories.
+              showcases · {telemetry.enrollmentsTotal} Academy students · {telemetry.postsPublished}{' '}
+              published stories
             </p>
           </div>
 
@@ -262,26 +261,26 @@ export default function DashboardClient({
             {isOps && (
               <Link
                 href="/admin/studio"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 no-underline transition-colors hover:bg-sky-50"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white no-underline transition-colors hover:bg-[var(--accent-hover)]"
               >
-                <Palette className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
-                <span>Admin Studio</span>
+                <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Media Studio</span>
               </Link>
             )}
             <Link
               href="/admin/courses"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white no-underline backdrop-blur-xs transition-colors hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-primary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <BookOpen className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
-              <span>Academy Command</span>
+              <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>Academy</span>
             </Link>
             {isOps && (
               <Link
                 href="/admin/projects"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white no-underline backdrop-blur-xs transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--ink-primary)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                <Layers className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-                <span>R&amp;D Board</span>
+                <Layers className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                <span>Products</span>
               </Link>
             )}
           </div>
@@ -312,10 +311,10 @@ export default function DashboardClient({
         {isFounder && (
           <Link
             href="/admin/revenue"
-            className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            className="group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 <DollarSign className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -323,11 +322,11 @@ export default function DashboardClient({
                 {Math.round(collectionRate)}% collected
               </span>
             </div>
-            <div className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            <div className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               ${telemetry.receivedRevenue.toLocaleString()}
             </div>
             <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
-              Received Revenue
+              Revenue Received
             </div>
             <div className="mt-1 text-xs text-[var(--ink-muted)]">
               ${telemetry.pendingRevenue.toLocaleString()} pending · $
@@ -338,34 +337,34 @@ export default function DashboardClient({
 
         <Link
           href="/admin/courses"
-          className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          className="group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-tint)] text-[var(--accent)]">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-xs font-semibold text-[var(--ink-muted)]">
+            <span className="text-xs font-medium text-[var(--ink-muted)]">
               {telemetry.coursesPublished} live courses
             </span>
           </div>
-          <div className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+          <div className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
             {telemetry.enrollmentsTotal}
           </div>
           <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
-            Academy Learners
+            Academy Students
           </div>
           <div className="mt-1 text-xs text-[var(--ink-muted)]">
-            {telemetry.lecturesTotal} Panopto lectures · {telemetry.assignmentsTotal} assignments
+            {telemetry.lecturesTotal} lectures · {telemetry.assignmentsTotal} assignments
           </div>
         </Link>
 
         {isOps && (
           <Link
             href="/admin/studio"
-            className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            className="group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                 <Palette className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -373,11 +372,11 @@ export default function DashboardClient({
                 {telemetry.studioFeatured} featured
               </span>
             </div>
-            <div className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            <div className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               {telemetry.studioTotal}
             </div>
             <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
-              Studio Showcase
+              Media Studio
             </div>
             <div className="mt-1 text-xs text-[var(--ink-muted)]">
               {telemetry.studioPublished} live · {telemetry.studioTotal - telemetry.studioPublished}{' '}
@@ -389,24 +388,22 @@ export default function DashboardClient({
         {isOps && (
           <Link
             href="/admin/leads"
-            className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            className="group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-[var(--accent-secondary)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-teal-500/10 text-[var(--accent-secondary)]">
                 <Inbox className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="text-xs font-semibold text-[var(--accent-secondary)]">
-                {telemetry.newLeads} unread
+                {telemetry.newLeads} new
               </span>
             </div>
-            <div className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            <div className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               {telemetry.leadsTotal}
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
-              Partner CRM Pipeline
-            </div>
+            <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">Inquiries</div>
             <div className="mt-1 text-xs text-[var(--ink-muted)]">
-              {telemetry.leadStages.active} active · {telemetry.leadStages.won} won
+              {telemetry.leadStages.active} active · {telemetry.leadStages.won} confirmed
             </div>
           </Link>
         )}
@@ -414,48 +411,43 @@ export default function DashboardClient({
         {!isFounder && (
           <Link
             href="/admin/blog"
-            className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            className="group rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/60 hover:shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400">
-                <FlaskConical className="h-5 w-5" aria-hidden="true" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                <Newspaper className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">
                 {telemetry.postsTotal} total
               </span>
             </div>
-            <div className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+            <div className="mt-4 text-2xl font-bold tracking-tight tabular-nums text-[var(--ink-primary)]">
               {telemetry.postsPublished}
             </div>
             <div className="mt-0.5 text-sm font-semibold text-[var(--ink-primary)]">
-              DeepMinds Research
+              Stories &amp; Insights
             </div>
-            <div className="mt-1 text-xs text-[var(--ink-muted)]">
-              Published articles &amp; briefs
-            </div>
+            <div className="mt-1 text-xs text-[var(--ink-muted)]">Published articles</div>
           </Link>
         )}
       </section>
 
-      {/* Executive Analytics Row */}
+      {/* Analytics Row */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* R&D Delivery & Solution Lifecycle */}
         {isOps && (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                  R&amp;D Delivery Velocity
-                </h3>
+                <h3 className="text-base font-bold text-[var(--ink-primary)]">Product Progress</h3>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Solution lifecycle stages &amp; WorkItem sprint completion
+                  Task completion and product stages
                 </p>
               </div>
               <Link
                 href="/admin/projects"
                 className="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
               >
-                Open R&amp;D OS &rarr;
+                View products &rarr;
               </Link>
             </div>
 
@@ -464,26 +456,26 @@ export default function DashboardClient({
                 <ProgressRing percent={workItemCompletion} label="Done" />
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-[var(--ink-muted)]">Backlog</span>
-                    <span className="font-bold text-[var(--ink-primary)]">
+                    <span className="text-[var(--ink-muted)]">Planned</span>
+                    <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
                       {telemetry.workItemBreakdown.backlog}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-[var(--ink-muted)]">In Progress</span>
-                    <span className="font-bold text-[var(--accent)]">
+                    <span className="font-semibold tabular-nums text-[var(--accent)]">
                       {telemetry.workItemBreakdown.in_progress}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-[var(--ink-muted)]">In Review</span>
-                    <span className="font-bold text-amber-500">
+                    <span className="font-semibold tabular-nums text-amber-500">
                       {telemetry.workItemBreakdown.review}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-[var(--ink-muted)]">Completed</span>
-                    <span className="font-bold text-emerald-500">
+                    <span className="font-semibold tabular-nums text-emerald-500">
                       {telemetry.workItemBreakdown.done}
                     </span>
                   </div>
@@ -492,13 +484,15 @@ export default function DashboardClient({
 
               <div className="flex-1 space-y-2.5 border-t border-[var(--border-subtle)] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                 <div className="text-xs font-semibold text-[var(--ink-secondary)]">
-                  Solutions by Lifecycle ({telemetry.projects})
+                  Products by Stage ({telemetry.projects})
                 </div>
                 {lifecycleRows.map((row) => (
                   <div key={row.label} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[var(--ink-secondary)]">{row.label}</span>
-                      <span className="font-semibold text-[var(--ink-primary)]">{row.count}</span>
+                      <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
+                        {row.count}
+                      </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface)]">
                       <div
@@ -515,23 +509,20 @@ export default function DashboardClient({
           </div>
         )}
 
-        {/* Revenue Streams (Founder) OR Academy Pulse (Non-founder) */}
         {isFounder ? (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                  Firm Revenue by Stream
-                </h3>
+                <h3 className="text-base font-bold text-[var(--ink-primary)]">Revenue Breakdown</h3>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Total tracked: ${totalRevenue.toLocaleString()} across active firm pillars
+                  ${totalRevenue.toLocaleString()} total tracked across categories
                 </p>
               </div>
               <Link
                 href="/admin/revenue"
                 className="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
               >
-                Open Ledger &rarr;
+                Open finance &rarr;
               </Link>
             </div>
 
@@ -540,7 +531,7 @@ export default function DashboardClient({
                 <div key={stream.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-[var(--ink-secondary)]">{stream.label}</span>
-                    <span className="font-bold text-[var(--ink-primary)]">
+                    <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
                       ${stream.value.toLocaleString()}
                     </span>
                   </div>
@@ -557,14 +548,12 @@ export default function DashboardClient({
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 xl:col-span-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                  Willfort Academy LMS Pulse
-                </h3>
+                <h3 className="text-base font-bold text-[var(--ink-primary)]">Academy Overview</h3>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Panopto lectures, assignments, and learner completion
+                  Recorded lectures, assignments, and grading
                 </p>
               </div>
               <Link
@@ -576,38 +565,37 @@ export default function DashboardClient({
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                 <Video className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                <div className="mt-2 text-xl font-bold text-[var(--ink-primary)]">
+                <div className="mt-2 text-xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {telemetry.lecturesTotal}
                 </div>
-                <div className="text-xs text-[var(--ink-muted)]">Panopto &amp; Lectures</div>
+                <div className="text-xs text-[var(--ink-muted)]">Recorded Lectures</div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                 <ClipboardCheck className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                <div className="mt-2 text-xl font-bold text-[var(--ink-primary)]">
+                <div className="mt-2 text-xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {telemetry.ungradedSubmissions}
                 </div>
-                <div className="text-xs text-[var(--ink-muted)]">Submissions to Grade</div>
+                <div className="text-xs text-[var(--ink-muted)]">To Grade</div>
               </div>
             </div>
           </div>
         )}
       </section>
 
-      {/* Secondary Row: Partner Funnel + Live Feeds */}
+      {/* Secondary Row */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Partner CRM Funnel + Team/Research summary */}
         {isOps && (
           <div className="space-y-6 lg:col-span-4">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5">
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Partner CRM Funnel</h3>
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Inquiry Pipeline</h3>
                 <Link
                   href="/admin/leads"
                   className="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
                 >
-                  CRM &rarr;
+                  View all &rarr;
                 </Link>
               </div>
               <div className="space-y-3">
@@ -615,7 +603,9 @@ export default function DashboardClient({
                   <div key={row.label} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[var(--ink-secondary)]">{row.label}</span>
-                      <span className="font-semibold text-[var(--ink-primary)]">{row.count}</span>
+                      <span className="font-semibold tabular-nums text-[var(--ink-primary)]">
+                        {row.count}
+                      </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-surface)]">
                       <div
@@ -633,53 +623,48 @@ export default function DashboardClient({
             <div className="grid grid-cols-2 gap-3">
               <Link
                 href="/admin/blog"
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 no-underline transition-colors hover:border-[var(--accent)]"
+                className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 no-underline transition-colors hover:border-[var(--accent)]/60"
               >
-                <FlaskConical className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                <div className="mt-2 text-lg font-bold text-[var(--ink-primary)]">
+                <Newspaper className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <div className="mt-2 text-lg font-bold tabular-nums text-[var(--ink-primary)]">
                   {telemetry.postsPublished}
                 </div>
-                <div className="text-xs text-[var(--ink-muted)]">Research Live</div>
+                <div className="text-xs text-[var(--ink-muted)]">Stories Live</div>
               </Link>
               <Link
                 href={isFounder ? '/admin/team' : '/admin/courses'}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 no-underline transition-colors hover:border-[var(--accent)]"
+                className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 no-underline transition-colors hover:border-[var(--accent)]/60"
               >
                 <Users className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                <div className="mt-2 text-lg font-bold text-[var(--ink-primary)]">
+                <div className="mt-2 text-lg font-bold tabular-nums text-[var(--ink-primary)]">
                   {isFounder ? telemetry.teamMembers : telemetry.enrollmentsCompleted}
                 </div>
                 <div className="text-xs text-[var(--ink-muted)]">
-                  {isFounder ? 'Team Profiles' : 'Certs Earned'}
+                  {isFounder ? 'Team Profiles' : 'Certificates'}
                 </div>
               </Link>
             </div>
           </div>
         )}
 
-        {/* Active R&D Milestones */}
         {isOps && (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-4">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-4">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[var(--ink-primary)]">
-                Active R&amp;D Milestones
-              </h3>
+              <h3 className="text-sm font-bold text-[var(--ink-primary)]">Upcoming Tasks</h3>
               <Link
                 href="/admin/projects"
                 className="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
               >
-                Board &rarr;
+                View all &rarr;
               </Link>
             </div>
 
             {openWorkItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] px-4 py-10 text-center">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] px-4 py-10 text-center">
                 <CheckCircle2 className="mb-2 h-6 w-6 text-emerald-500" aria-hidden="true" />
-                <p className="text-sm font-medium text-[var(--ink-secondary)]">
-                  No open work items
-                </p>
+                <p className="text-sm font-semibold text-[var(--ink-primary)]">All caught up</p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                  Create milestones inside Projects &amp; R&amp;D OS.
+                  Add tasks inside any product to track progress here.
                 </p>
               </div>
             ) : (
@@ -687,7 +672,7 @@ export default function DashboardClient({
                 {openWorkItems.map((item) => (
                   <div
                     key={item._id}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -713,28 +698,27 @@ export default function DashboardClient({
           </div>
         )}
 
-        {/* Recent Partner CRM Inbox */}
         {isOps && (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-4">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-4">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[var(--ink-primary)]">Partner CRM Inbox</h3>
+              <h3 className="text-sm font-bold text-[var(--ink-primary)]">Recent Inquiries</h3>
               <Link
                 href="/admin/leads"
                 className="text-xs font-semibold text-[var(--accent)] no-underline hover:underline"
               >
-                All Leads &rarr;
+                View all &rarr;
               </Link>
             </div>
             {recentLeads.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--border-subtle)] px-4 py-10 text-center text-xs text-[var(--ink-muted)]">
-                No partnership inquiries yet.
+              <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] px-4 py-10 text-center text-xs text-[var(--ink-muted)]">
+                No inquiries yet.
               </div>
             ) : (
               <div className="space-y-2.5">
                 {recentLeads.map((lead) => (
                   <div
                     key={lead._id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
                   >
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-[var(--ink-primary)]">
@@ -752,7 +736,7 @@ export default function DashboardClient({
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold capitalize ${
                           lead.status === 'new'
                             ? 'bg-[var(--accent-tint)] text-[var(--accent)]'
                             : 'bg-[var(--bg-elevated)] text-[var(--ink-muted)]'
