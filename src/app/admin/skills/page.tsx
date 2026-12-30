@@ -4,7 +4,7 @@ import SkillsManager from '@/components/admin/SkillsManager';
 export default function AdminSkillsPage() {
   return (
     <div>
-      <AdminHeader title="Skills" subtitle="Manage your tech stack" />
+      <AdminHeader title="Expertise" subtitle="Manage company capabilities and focus areas." />
       <SkillsManager />
     </div>
   );

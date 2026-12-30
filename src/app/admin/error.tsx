@@ -11,37 +11,35 @@ export default function AdminError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[DevOS Pro] Admin route error:', error.digest || error.name);
+    console.error('[Willfort Pulse] Admin route error:', error.digest || error.name);
   }, [error]);
 
   return (
     <div className="flex flex-1 items-center justify-center p-8">
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 text-center">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-          DevOS Pro Console
+      <div className="w-full max-w-lg rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 text-center shadow-xs">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+          Willfort Pulse
         </p>
         <h2 className="mt-3 text-xl font-bold text-[var(--ink-primary)]">
-          Unable to load this console module
+          Something went wrong loading this page
         </h2>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          A runtime error occurred while rendering this admin view. Your saved records are safe.
+          An unexpected issue interrupted this view. All of your saved work is safe.
         </p>
         {error.digest && (
-          <p className="mt-3 font-mono text-xs text-[var(--ink-muted)]">
-            Reference: {error.digest}
-          </p>
+          <p className="mt-3 text-xs text-[var(--ink-muted)]">Reference: {error.digest}</p>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
           >
-            Retry Module
+            Try Again
           </button>
           <Link
             href="/admin/dashboard"
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2 text-sm font-semibold text-[var(--ink-primary)] no-underline"
           >
             Back to Dashboard
           </Link>

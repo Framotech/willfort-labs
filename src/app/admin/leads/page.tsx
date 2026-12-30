@@ -13,8 +13,8 @@ export default async function AdminLeadsPage() {
   return (
     <div>
       <AdminHeader
-        title="Partner CRM"
-        subtitle="Manage enterprise partnerships, research collaborations, Academy cohorts, and inbound inquiries."
+        title="Inquiries"
+        subtitle="Track partnerships, custom product requests, Academy cohorts, and incoming messages."
       />
       <LeadsManager />
     </div>

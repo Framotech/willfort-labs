@@ -53,9 +53,8 @@ interface WorkItemRecord {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
 
 const emptyForm = () => ({
   name: '',
@@ -347,9 +346,8 @@ export default function ProjectsManager() {
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="font-mono text-xs text-[var(--ink-muted)]">
-          {projects.length} builds registered &middot; {projects.filter((p) => p.published).length}{' '}
-          live on /solutions
+        <div className="text-sm text-[var(--ink-muted)]">
+          {projects.length} products &middot; {projects.filter((p) => p.published).length} published
         </div>
         <button
           type="button"
@@ -359,20 +357,20 @@ export default function ProjectsManager() {
             setError(null);
             setShowForm(true);
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" />
-          New Solution Build
+          New Product
         </button>
       </div>
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                {editing ? 'Edit Solution Build' : 'Register New Solution Build'}
+                {editing ? 'Edit Product' : 'Add New Product'}
               </h2>
               <button
                 type="button"
@@ -396,7 +394,7 @@ export default function ProjectsManager() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={LABEL_CLASS}>Solution Name *</label>
+                  <label className={LABEL_CLASS}>Product Name *</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.name}
@@ -411,11 +409,11 @@ export default function ProjectsManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Slug *</label>
+                  <label className={LABEL_CLASS}>URL Name *</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.slug}
-                    placeholder="clinical-decision-engine"
+                    placeholder="willfort-workspace"
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
                     required
                   />
@@ -424,7 +422,7 @@ export default function ProjectsManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Domain</label>
+                  <label className={LABEL_CLASS}>Category</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.domain}
@@ -438,7 +436,7 @@ export default function ProjectsManager() {
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Lifecycle Stage</label>
+                  <label className={LABEL_CLASS}>Stage</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.lifecycleStage}
@@ -454,11 +452,11 @@ export default function ProjectsManager() {
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Partner / Client</label>
+                  <label className={LABEL_CLASS}>Partner / Organization</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.partnerName}
-                    placeholder="Internal R&D or Partner"
+                    placeholder="Willfort or Partner Name"
                     onChange={(e) => setForm({ ...form, partnerName: e.target.value })}
                   />
                 </div>
@@ -494,37 +492,37 @@ export default function ProjectsManager() {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>Architecture Summary (Case Study)</label>
+                <label className={LABEL_CLASS}>How It Works (Case Study Details)</label>
                 <textarea
                   className={`${INPUT_CLASS} min-h-[96px] resize-y`}
                   value={form.architectureSummary}
-                  placeholder="Core system architecture, telemetry, deployment topology..."
+                  placeholder="Describe how the product works and the value it delivers..."
                   onChange={(e) => setForm({ ...form, architectureSummary: e.target.value })}
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={LABEL_CLASS}>Impact Metrics (one per line)</label>
+                  <label className={LABEL_CLASS}>Key Results (one per line)</label>
                   <textarea
-                    className={`${INPUT_CLASS} min-h-[84px] resize-y font-mono text-xs`}
+                    className={`${INPUT_CLASS} min-h-[84px] resize-y text-sm`}
                     value={form.metrics}
-                    placeholder="99.95% uptime&#10;40% latency reduction"
+                    placeholder="Faster team workflows&#10;Trusted across multiple locations"
                     onChange={(e) => setForm({ ...form, metrics: e.target.value })}
                   />
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <label className={LABEL_CLASS}>Tech Stack (comma separated)</label>
+                    <label className={LABEL_CLASS}>Key Features / Tags (comma separated)</label>
                     <input
                       className={INPUT_CLASS}
                       value={form.techStack}
-                      placeholder="Next.js, Python, MongoDB, Docker"
+                      placeholder="AI Assistant, Cloud Sync, Analytics"
                       onChange={(e) => setForm({ ...form, techStack: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>Division</label>
+                    <label className={LABEL_CLASS}>Team / Group</label>
                     <input
                       className={INPUT_CLASS}
                       value={form.division}
@@ -536,7 +534,7 @@ export default function ProjectsManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Live Link</label>
+                  <label className={LABEL_CLASS}>Live Website</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.liveLink}
@@ -545,7 +543,7 @@ export default function ProjectsManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Repository Link</label>
+                  <label className={LABEL_CLASS}>Source Link (optional)</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.githubLink}
@@ -554,7 +552,7 @@ export default function ProjectsManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Docs URL</label>
+                  <label className={LABEL_CLASS}>Guide / Help Link</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.docsUrl}
@@ -566,7 +564,7 @@ export default function ProjectsManager() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Runtime Status</label>
+                  <label className={LABEL_CLASS}>Status</label>
                   <select
                     className={INPUT_CLASS}
                     value={form.status}
@@ -577,13 +575,13 @@ export default function ProjectsManager() {
                       })
                     }
                   >
-                    <option value="running">Running</option>
+                    <option value="running">Active</option>
                     <option value="paused">Paused</option>
-                    <option value="exited">Exited</option>
+                    <option value="exited">Archived</option>
                   </select>
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Port</label>
+                  <label className={LABEL_CLASS}>Label / Tag</label>
                   <input
                     className={INPUT_CLASS}
                     value={form.port}
@@ -591,7 +589,7 @@ export default function ProjectsManager() {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Sort Order</label>
+                  <label className={LABEL_CLASS}>Display Order</label>
                   <input
                     type="number"
                     className={INPUT_CLASS}
@@ -608,7 +606,7 @@ export default function ProjectsManager() {
                     checked={form.published}
                     onChange={(e) => setForm({ ...form, published: e.target.checked })}
                   />
-                  Public Showcase (/solutions)
+                  Show on Products page
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-secondary)]">
                   <input
@@ -624,14 +622,14 @@ export default function ProjectsManager() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                  className="flex-1 cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : editing ? 'Update Build' : 'Create Build'}
+                  {saving ? 'Saving...' : editing ? 'Update Product' : 'Create Product'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink-secondary)]"
+                  className="cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink-secondary)]"
                 >
                   Cancel
                 </button>
@@ -641,14 +639,12 @@ export default function ProjectsManager() {
         </div>
       )}
 
-      {/* Milestones & WorkItems Board Drawer */}
+      {/* Milestones & Tasks Board Drawer */}
       {boardProject && (
-        <div className="rounded-2xl border border-[var(--border-green)] bg-[var(--bg-elevated)] p-6">
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-xs">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div>
-              <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
-                R&amp;D Delivery Workboard
-              </div>
+              <div className="text-xs font-semibold text-[var(--accent)]">Task Board</div>
               <h2 className="text-lg font-bold text-[var(--ink-primary)]">
                 {boardProject.name} &middot; Milestones &amp; Tasks
               </h2>
@@ -656,7 +652,7 @@ export default function ProjectsManager() {
             <button
               type="button"
               onClick={() => setBoardProject(null)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)]"
             >
               <X className="h-3.5 w-3.5" />
               Close Board
@@ -666,20 +662,20 @@ export default function ProjectsManager() {
           {boardError && (
             <div
               role="alert"
-              className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500"
+              className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500"
             >
               {boardError}
             </div>
           )}
 
-          {/* Quick Add WorkItem */}
+          {/* Quick Add Task */}
           <form
             onSubmit={handleCreateWorkItem}
-            className="mb-6 grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 md:grid-cols-12"
+            className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 md:grid-cols-12"
           >
             <input
               className={`${INPUT_CLASS} md:col-span-5`}
-              placeholder="New milestone, experiment, or engineering task..."
+              placeholder="Add a milestone, deliverable, or task..."
               value={newItem.title}
               onChange={(e) => setNewItem({ ...newItem, title: e.target.value })}
               required
@@ -710,17 +706,15 @@ export default function ProjectsManager() {
             </select>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] md:col-span-3"
+              className="cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] md:col-span-3"
             >
-              + Add Work Item
+              + Add Task
             </button>
           </form>
 
-          {/* 4-column Kanban board */}
+          {/* 4-column board */}
           {loadingBoard ? (
-            <div className="py-8 text-center font-mono text-xs text-[var(--ink-muted)]">
-              Loading R&amp;D work items...
-            </div>
+            <div className="py-8 text-center text-sm text-[var(--ink-muted)]">Loading tasks...</div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               {WORK_ITEM_STATUSES.map((colStatus) => {
@@ -728,24 +722,24 @@ export default function ProjectsManager() {
                 return (
                   <div
                     key={colStatus}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
                   >
-                    <div className="mb-3 flex items-center justify-between font-mono text-[10px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
+                    <div className="mb-3 flex items-center justify-between text-xs font-semibold capitalize text-[var(--ink-secondary)]">
                       <span>{colStatus.replace('_', ' ')}</span>
-                      <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[var(--ink-primary)]">
+                      <span className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--ink-primary)]">
                         {colItems.length}
                       </span>
                     </div>
                     <div className="space-y-2.5">
                       {colItems.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-[var(--border-subtle)] py-4 text-center font-mono text-[10px] text-[var(--ink-muted)]">
-                          Empty
+                        <div className="rounded-xl border border-dashed border-[var(--border-subtle)] py-4 text-center text-xs text-[var(--ink-muted)]">
+                          No tasks
                         </div>
                       ) : (
                         colItems.map((item) => (
                           <div
                             key={item._id}
-                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
+                            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="text-sm font-semibold text-[var(--ink-primary)]">
@@ -753,7 +747,7 @@ export default function ProjectsManager() {
                               </div>
                               <button
                                 type="button"
-                                aria-label="Delete work item"
+                                aria-label="Delete task"
                                 onClick={() => deleteWorkItem(item._id)}
                                 className="cursor-pointer text-[var(--ink-muted)] hover:text-red-500"
                               >
@@ -761,16 +755,16 @@ export default function ProjectsManager() {
                               </button>
                             </div>
                             <div className="mt-2 flex items-center justify-between gap-2">
-                              <span className="rounded bg-[var(--accent-tint)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent)] uppercase">
+                              <span className="rounded-full bg-[var(--accent-tint)] px-2 py-0.5 text-[10px] font-semibold capitalize text-[var(--accent)]">
                                 {item.type} &middot; {item.priority}
                               </span>
                               <select
-                                aria-label="Work item status"
+                                aria-label="Task status"
                                 value={item.status}
                                 onChange={(e) =>
                                   updateWorkItemStatus(item._id, e.target.value as WorkItemStatus)
                                 }
-                                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]"
+                                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] capitalize text-[var(--ink-secondary)]"
                               >
                                 {WORK_ITEM_STATUSES.map((s) => (
                                   <option key={s} value={s}>
@@ -793,19 +787,17 @@ export default function ProjectsManager() {
 
       {/* Projects List */}
       {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          Loading solutions portfolio...
-        </div>
+        <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading products...</div>
       ) : projects.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          No builds yet. Click &ldquo;New Solution Build&rdquo; to register your first system.
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
+          No products yet. Click &ldquo;New Product&rdquo; to add your first one.
         </div>
       ) : (
         <div className="space-y-3">
           {projects.map((project) => (
             <div
               key={project._id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--border-green)]"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent)]/50"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -816,12 +808,12 @@ export default function ProjectsManager() {
                   />
                   <h3 className="text-base font-bold text-[var(--ink-primary)]">{project.name}</h3>
                   {project.domain && (
-                    <span className="rounded-md bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+                    <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                       {project.domain}
                     </span>
                   )}
                   {project.lifecycleStage && (
-                    <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)] uppercase">
+                    <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[var(--ink-secondary)]">
                       {project.lifecycleStage}
                     </span>
                   )}
@@ -833,13 +825,13 @@ export default function ProjectsManager() {
                   {(project.techStack || []).slice(0, 5).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] uppercase"
+                      className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] text-[var(--ink-muted)]"
                     >
                       {tag}
                     </span>
                   ))}
                   {project.partnerName && (
-                    <span className="ml-2 font-mono text-[10px] text-[var(--ink-muted)]">
+                    <span className="ml-2 text-xs text-[var(--ink-muted)]">
                       Partner: {project.partnerName}
                     </span>
                   )}
@@ -850,29 +842,29 @@ export default function ProjectsManager() {
                 <button
                   type="button"
                   onClick={() => togglePublished(project)}
-                  className={`cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     project.published
-                      ? 'border-[var(--border-green)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                      ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-muted)]'
                   }`}
                 >
-                  {project.published ? 'Live Showcase' : 'Internal Draft'}
+                  {project.published ? 'Live' : 'Draft'}
                 </button>
                 <button
                   type="button"
                   onClick={() => openBoard(project)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent)]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:border-[var(--accent)]"
                 >
                   <CheckSquare className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  Milestones
+                  Tasks
                 </button>
                 {project.published && project.slug && (
                   <a
                     href={`/solutions/${project.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Open public case study"
-                    className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--ink-muted)] hover:text-[var(--accent)]"
+                    aria-label="Open public product page"
+                    className="inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--ink-muted)] hover:text-[var(--accent)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -880,14 +872,14 @@ export default function ProjectsManager() {
                 <button
                   type="button"
                   onClick={() => handleEdit(project)}
-                  className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  className="cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(project._id)}
-                  className="cursor-pointer rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                  className="cursor-pointer rounded-full border border-red-500/20 bg-red-500/10 px-3.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
                 >
                   Delete
                 </button>
@@ -898,10 +890,9 @@ export default function ProjectsManager() {
       )}
 
       {projects.length > 0 && !boardProject && (
-        <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
+        <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
           <Layers className="h-3.5 w-3.5 text-[var(--accent)]" />
-          Tip: Click &ldquo;Milestones&rdquo; on any solution build to manage its R&amp;D WorkItems
-          Kanban board.
+          Tip: Click &ldquo;Tasks&rdquo; on any product to manage its milestones and progress board.
         </div>
       )}
     </div>

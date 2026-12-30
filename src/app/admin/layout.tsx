@@ -5,7 +5,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import { CONTENT_STAFF_ROLES, requireRole } from '@/lib/rbac';
 
 export const metadata: Metadata = {
-  title: 'DevOS Pro · Willfort',
+  title: 'Pulse · Willfort',
   robots: {
     index: false,
     follow: false,

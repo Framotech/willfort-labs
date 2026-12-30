@@ -13,8 +13,8 @@ export default async function AdminTeamPage() {
   return (
     <div>
       <AdminHeader
-        title="Team & RBAC Roster"
-        subtitle="Manage Willfort team members, instructors, Clerk roles, and public /about leadership visibility."
+        title="Team"
+        subtitle="Manage Willfort team members, access roles, and public company profiles."
       />
       <TeamManager />
     </div>

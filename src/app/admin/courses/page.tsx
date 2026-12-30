@@ -5,8 +5,8 @@ export default function AdminCoursesPage() {
   return (
     <div>
       <AdminHeader
-        title="Academy Command Centre"
-        subtitle="Manage courses, tuition pricing, Panopto recorded lectures, assignments, grading, and enrolled students."
+        title="Courses & Students"
+        subtitle="Manage Willfort Academy courses, pricing, recorded lectures, assignments, grades, and learners."
       />
       <CoursesManager />
     </div>

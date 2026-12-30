@@ -19,9 +19,8 @@ interface Revenue {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
-const LABEL_CLASS =
-  'mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none transition-colors focus:border-[var(--accent)]';
+const LABEL_CLASS = 'mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]';
 
 const emptyForm = () => ({
   title: '',
@@ -37,13 +36,13 @@ const emptyForm = () => ({
 
 const CATEGORY_LABELS: Record<RevenueCategory, string> = {
   academy: 'Willfort Academy',
-  solutions: 'Applied Solutions',
-  research_grant: 'Research Grant',
+  solutions: 'Products & Solutions',
+  research_grant: 'Grants & Research',
   advisory: 'Advisory',
-  saas: 'SaaS / Platform',
-  freelance: 'Freelance (Legacy)',
-  course: 'Course (Legacy)',
-  consulting: 'Consulting (Legacy)',
+  saas: 'Subscriptions',
+  freelance: 'Freelance',
+  course: 'Course',
+  consulting: 'Consulting',
   other: 'Other',
 };
 
@@ -172,16 +171,16 @@ export default function RevenueManager() {
         ].map(({ label, value, Icon, tone }) => (
           <div
             key={label}
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
+            className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
           >
             <div className="mb-3 flex items-center justify-between">
               <Icon className={`h-5 w-5 ${tone}`} aria-hidden="true" />
-              <span className="font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
-                Ledger
-              </span>
+              <span className="text-xs font-medium text-[var(--ink-muted)]">Finance</span>
             </div>
-            <div className={`font-mono text-2xl font-bold ${tone}`}>${value.toLocaleString()}</div>
-            <div className="mt-1 text-xs text-[var(--ink-muted)]">{label}</div>
+            <div className={`text-2xl font-bold tabular-nums ${tone}`}>
+              ${value.toLocaleString()}
+            </div>
+            <div className="mt-1 text-xs font-medium text-[var(--ink-muted)]">{label}</div>
           </div>
         ))}
       </div>
@@ -189,17 +188,17 @@ export default function RevenueManager() {
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="font-mono text-xs text-[var(--ink-muted)]">
-            {visibleEntries.length} entries &middot; Tracked total: $
+          <div className="text-sm text-[var(--ink-muted)]">
+            {visibleEntries.length} records &middot; Total: $
             {(totalReceived + totalPending + totalOverdue).toLocaleString()}
           </div>
           <select
-            aria-label="Filter revenue stream"
+            aria-label="Filter category"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--ink-primary)]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
           >
-            <option value="all">All Revenue Streams</option>
+            <option value="all">All Categories</option>
             {REVENUE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
@@ -214,10 +213,10 @@ export default function RevenueManager() {
             setError(null);
             setShowForm(true);
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" />
-          Add Entry
+          Add Record
         </button>
       </div>
 
@@ -382,23 +381,21 @@ export default function RevenueManager() {
 
       {/* Entries List */}
       {loading ? (
-        <div className="py-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          Loading ledger...
-        </div>
+        <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading finance...</div>
       ) : visibleEntries.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center font-mono text-xs text-[var(--ink-muted)]">
-          No revenue entries recorded for this filter.
+        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-12 text-center text-sm text-[var(--ink-muted)]">
+          No records match this filter.
         </div>
       ) : (
         <div className="space-y-3">
           {visibleEntries.map((entry) => (
             <div
               key={entry._id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-[var(--accent-tint)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)] uppercase">
+                  <span className="rounded-full bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                     {CATEGORY_LABELS[entry.category] || entry.category}
                   </span>
                   <span className="font-semibold text-[var(--ink-primary)]">{entry.title}</span>
@@ -414,7 +411,7 @@ export default function RevenueManager() {
                 </div>
               </div>
 
-              <div className="font-mono text-lg font-bold text-[var(--ink-primary)]">
+              <div className="text-lg font-bold tabular-nums text-[var(--ink-primary)]">
                 {entry.currency} {entry.amount.toLocaleString()}
               </div>
 
@@ -423,7 +420,7 @@ export default function RevenueManager() {
                   aria-label="Payment status"
                   value={entry.status}
                   onChange={(e) => updateStatus(entry._id, e.target.value as Revenue['status'])}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)] uppercase"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)]"
                 >
                   <option value="pending">Pending</option>
                   <option value="received">Received</option>
@@ -432,7 +429,7 @@ export default function RevenueManager() {
                 <button
                   type="button"
                   onClick={() => handleDelete(entry._id)}
-                  className="cursor-pointer rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
+                  className="cursor-pointer rounded-full border border-red-500/20 bg-red-500/10 px-3.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/20"
                 >
                   Delete
                 </button>

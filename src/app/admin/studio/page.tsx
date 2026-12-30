@@ -13,8 +13,8 @@ export default async function AdminStudioPage() {
   return (
     <div>
       <AdminHeader
-        title="Admin Studio"
-        subtitle="Curate UI systems, motion pieces, brand identities, galleries, and featured showcase visibility."
+        title="Media Studio"
+        subtitle="Organize creative showcases, brand visuals, motion clips, and featured highlights."
       />
       <StudioManager />
     </div>

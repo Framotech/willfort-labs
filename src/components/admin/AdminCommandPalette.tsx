@@ -10,18 +10,18 @@ import {
   DollarSign,
   ExternalLink,
   FileText,
-  FlaskConical,
   GraduationCap,
   Inbox,
   Layers,
   LayoutDashboard,
+  Newspaper,
   Palette,
   Search,
   Settings,
+  Sparkles,
   Star,
   Users,
   Video,
-  Wrench,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -36,122 +36,122 @@ interface CommandTarget {
 
 const COMMAND_TARGETS: readonly CommandTarget[] = [
   {
-    label: 'Command Center',
+    label: 'Dashboard',
     section: 'Overview',
     href: '/admin/dashboard',
-    keywords: 'home dashboard kpi overview analytics',
+    keywords: 'home overview pulse analytics summary',
     Icon: LayoutDashboard,
   },
   {
-    label: 'Projects & R&D OS',
-    section: 'R&D & Solutions',
+    label: 'Products',
+    section: 'Products & Content',
     href: '/admin/projects',
-    keywords: 'solutions builds milestones kanban work items',
+    keywords: 'solutions builds milestones tasks board',
     Icon: Layers,
   },
   {
-    label: 'Admin Studio Showcase',
-    section: 'Creative & Visuals',
+    label: 'Media Studio',
+    section: 'Products & Content',
     href: '/admin/studio',
-    keywords: 'design graphics ui branding motion portfolio gallery',
+    keywords: 'design graphics ui branding motion portfolio gallery showcase',
     Icon: Palette,
   },
   {
-    label: 'Academy Command Centre',
+    label: 'Courses & Students',
     section: 'Willfort Academy',
     href: '/admin/courses',
-    keywords: 'courses panopto lectures assignments grading students canvas lms',
+    keywords: 'academy courses panopto lectures assignments grading students',
     Icon: BookOpen,
   },
   {
-    label: 'Video Library',
-    section: 'Willfort Academy',
+    label: 'Videos',
+    section: 'Products & Content',
     href: '/admin/videos',
     keywords: 'youtube videos tutorials recordings',
     Icon: Video,
   },
   {
-    label: 'Research & Publishing',
-    section: 'DeepMinds',
+    label: 'Stories & Insights',
+    section: 'Products & Content',
     href: '/admin/blog',
-    keywords: 'articles papers research posts blog deepminds',
-    Icon: FlaskConical,
+    keywords: 'articles stories research posts blog publishing',
+    Icon: Newspaper,
   },
   {
-    label: 'Events & Labs',
-    section: 'Community',
+    label: 'Events',
+    section: 'Products & Content',
     href: '/admin/events',
-    keywords: 'workshops hackathons live events sessions',
+    keywords: 'workshops sessions live events',
     Icon: CalendarDays,
   },
   {
-    label: 'Partner CRM',
-    section: 'Firm Operations',
+    label: 'Inquiries',
+    section: 'Business',
     href: '/admin/leads',
-    keywords: 'leads inquiries inbox deals partnerships clients',
+    keywords: 'leads messages inbox partnerships clients',
     Icon: Inbox,
   },
   {
-    label: 'Revenue OS',
-    section: 'Firm Operations',
+    label: 'Finance',
+    section: 'Business',
     href: '/admin/revenue',
-    keywords: 'finance billing invoices payments income ledger',
+    keywords: 'revenue billing invoices payments income',
     Icon: DollarSign,
   },
   {
-    label: 'Team & RBAC Roster',
-    section: 'Firm Operations',
+    label: 'Team',
+    section: 'Company',
     href: '/admin/team',
     keywords: 'staff roles members leadership about',
     Icon: Users,
   },
   {
-    label: 'Testimonials',
-    section: 'Social Proof',
+    label: 'Reviews',
+    section: 'Willfort Academy',
     href: '/admin/testimonials',
-    keywords: 'reviews approvals feedback',
+    keywords: 'testimonials approvals feedback',
     Icon: Star,
   },
   {
-    label: 'Capabilities & Skills',
-    section: 'Firm Profile',
+    label: 'Expertise',
+    section: 'Company',
     href: '/admin/skills',
     keywords: 'skills capabilities expertise',
-    Icon: Wrench,
+    Icon: Sparkles,
   },
   {
-    label: 'Track Record',
-    section: 'Firm Profile',
+    label: 'Experience',
+    section: 'Company',
     href: '/admin/experience',
-    keywords: 'experience history timeline',
+    keywords: 'career history timeline',
     Icon: Briefcase,
   },
   {
-    label: 'Founder Dossier (CV)',
-    section: 'Firm Profile',
+    label: 'Profile & Bio',
+    section: 'Company',
     href: '/admin/cv-builder',
-    keywords: 'resume cv dossier builder',
+    keywords: 'resume cv founder profile',
     Icon: FileText,
   },
   {
-    label: 'Firm Settings',
-    section: 'System',
+    label: 'Settings',
+    section: 'Company',
     href: '/admin/settings',
-    keywords: 'config theme seo links branding flags',
+    keywords: 'preferences theme links branding website',
     Icon: Settings,
   },
   {
-    label: 'Student Canvas Portal',
-    section: 'Surfaces',
+    label: 'Student Portal',
+    section: 'Switch View',
     href: '/academy/portal',
-    keywords: 'student dashboard lms canvas',
+    keywords: 'student dashboard canvas academy',
     Icon: GraduationCap,
   },
   {
-    label: 'Public Website',
-    section: 'Surfaces',
+    label: 'Visit Willfort',
+    section: 'Switch View',
     href: '/',
-    keywords: 'willfort homepage public front',
+    keywords: 'willfort homepage public website',
     Icon: ExternalLink,
   },
 ];
@@ -208,24 +208,24 @@ export default function AdminCommandPalette() {
         className="inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--ink-muted)] shadow-2xs transition-colors hover:border-[var(--accent)] hover:text-[var(--ink-primary)]"
       >
         <Search className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-        <span className="hidden sm:inline">Quick jump...</span>
-        <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] md:inline">
+        <span className="hidden sm:inline">Search Pulse...</span>
+        <kbd className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ink-muted)] md:inline">
           ⌘K
         </kbd>
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-xs"
           onClick={() => setOpen(false)}
         >
           <div
             role="dialog"
-            aria-label="DevOS Pro Command Palette"
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-2xl"
+            aria-label="Search Willfort Pulse"
+            className="w-full max-w-xl overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
+            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
               <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
               <input
                 autoFocus
@@ -251,12 +251,12 @@ export default function AdminCommandPalette() {
                     navigateTo(filtered[safeIndex].href);
                   }
                 }}
-                placeholder="Jump to Studio, Academy, Panopto, Projects, CRM, Revenue..."
+                placeholder="Jump to Products, Academy, Media Studio, Inquiries, Finance..."
                 className="w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
               <button
                 type="button"
-                aria-label="Close quick jump"
+                aria-label="Close search"
                 onClick={() => setOpen(false)}
                 className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:bg-[var(--bg-surface)]"
               >
@@ -264,10 +264,10 @@ export default function AdminCommandPalette() {
               </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-2">
+            <div className="max-h-[55vh] overflow-y-auto p-2.5">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-[var(--ink-muted)]">
-                  No matching DevOS Pro module found.
+                <div className="py-10 text-center text-sm text-[var(--ink-muted)]">
+                  No matching pages found.
                 </div>
               ) : (
                 filtered.map((item, idx) => {
@@ -279,7 +279,7 @@ export default function AdminCommandPalette() {
                       type="button"
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => navigateTo(item.href)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-2xl px-3.5 py-2.5 text-left transition-colors ${
                         active
                           ? 'bg-[var(--accent-tint)] text-[var(--accent)]'
                           : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]'

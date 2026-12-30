@@ -96,11 +96,9 @@ export default function AdminMediaUpload({
         <div className="flex items-center gap-2.5">
           <UploadCloud className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div>
-            <span className="block font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--ink-muted)] uppercase">
-              {label}
-            </span>
-            <span className="block text-xs text-[var(--ink-secondary)]">
-              Drop a file here or choose from device (images &le; 5 MB, MP4 &le; 25 MB).
+            <span className="block text-xs font-semibold text-[var(--ink-primary)]">{label}</span>
+            <span className="block text-xs text-[var(--ink-muted)]">
+              Drop a file here or choose from your device (images up to 5 MB, MP4 up to 25 MB).
             </span>
           </div>
         </div>
@@ -112,7 +110,7 @@ export default function AdminMediaUpload({
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <span className="mt-1.5 block font-mono text-[10px] text-[var(--ink-muted)]">
+            <span className="mt-1.5 block text-xs font-medium text-[var(--ink-muted)]">
               Uploading {progress}%
             </span>
           </div>
