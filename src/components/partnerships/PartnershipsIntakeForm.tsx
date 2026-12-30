@@ -5,11 +5,11 @@ import { CheckCircle2, Send } from 'lucide-react';
 import type { InquiryType } from '@/lib/domain-constants';
 
 const INQUIRY_OPTIONS: readonly { value: InquiryType; label: string }[] = [
-  { value: 'partnership', label: 'Institutional Research Collaboration' },
-  { value: 'solution', label: 'Custom Applied System / Engineering' },
-  { value: 'academy', label: 'Corporate & Institutional Academy Training' },
-  { value: 'advisory', label: 'Technical & Systems Advisory' },
-  { value: 'research', label: 'DeepMinds Publication / Fellowship' },
+  { value: 'partnership', label: 'Strategic & Organizational Partnership' },
+  { value: 'solution', label: 'Custom Digital Product or AI Solution' },
+  { value: 'academy', label: 'Team, School & University Academy Training' },
+  { value: 'advisory', label: 'Product & AI Strategy Advisory' },
+  { value: 'research', label: 'Joint Insights, Innovation & Case Studies' },
 ];
 
 export default function PartnershipsIntakeForm() {
@@ -81,7 +81,7 @@ export default function PartnershipsIntakeForm() {
           Partnership Inquiry Received
         </h3>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          Your brief has been routed to the Willfort Labs Partnerships Desk. We typically respond
+          Your message has been routed to the Willfort Partnerships team. We typically respond
           within 2 business days.
         </p>
         <p className="mt-3 font-mono text-xs text-[var(--ink-muted)]">Reference: {submittedId}</p>
@@ -102,11 +102,11 @@ export default function PartnershipsIntakeForm() {
       className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-xs sm:p-8"
     >
       <h3 className="text-xl font-bold tracking-tight text-[var(--ink-primary)]">
-        Initiate a Collaboration Brief
+        Start a Conversation
       </h3>
       <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-        Share your scope, operational context, or training objectives. All submissions route
-        directly to DevOS Pro Partner CRM.
+        Tell us about your project, organization, or training goals and the right team at Willfort
+        will follow up.
       </p>
 
       {errorMessage && (
@@ -170,7 +170,7 @@ export default function PartnershipsIntakeForm() {
             type="text"
             value={organization}
             onChange={(event) => setOrganization(event.target.value)}
-            placeholder="Hospital, Lab, University, or Enterprise"
+            placeholder="Company, School, Nonprofit, or Team"
             className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
@@ -209,7 +209,7 @@ export default function PartnershipsIntakeForm() {
           type="text"
           value={subject}
           onChange={(event) => setSubject(event.target.value)}
-          placeholder="e.g., Clinical Triage Pilot or Enterprise AI Workshop"
+          placeholder="e.g., Custom Web Platform, AI Adoption, or Team Training"
           className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
       </div>

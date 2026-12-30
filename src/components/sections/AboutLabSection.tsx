@@ -16,17 +16,17 @@ export default function AboutLabSection() {
   const reel = useTwoPartReel(STUDIO_CHAPTERS, containerRef, inlineVideoRef, cinemaVideoRef);
 
   const stageLabel = reel.isPlaying
-    ? 'Pause Willfort Labs studio film'
+    ? 'Pause Willfort showcase film'
     : reel.hasEnded
-      ? 'Replay Willfort Labs studio film'
-      : 'Play Willfort Labs studio film';
+      ? 'Replay Willfort showcase film'
+      : 'Play Willfort showcase film';
 
   return (
     <>
       <section
         id="studio"
         ref={containerRef}
-        aria-label="Willfort Labs Studio Film"
+        aria-label="Willfort Showcase Film"
         className="relative min-h-[115vh] scroll-mt-20 bg-[var(--bg-canvas)] lg:min-h-[150vh]"
       >
         <div

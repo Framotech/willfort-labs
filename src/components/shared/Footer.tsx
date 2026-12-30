@@ -156,7 +156,7 @@ export default function Footer() {
 
             <div>
               <h3 className="mb-4 text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
-                Research
+                Company
               </h3>
               <ul className="flex list-none flex-col gap-3">
                 {FOOTER_NAVIGATION.research.map((item) => (

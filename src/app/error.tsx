@@ -11,7 +11,7 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Willfort Labs] Route error:', error.digest || error.name);
+    console.error('[Willfort] Route error:', error.digest || error.name);
   }, [error]);
 
   return (
@@ -25,7 +25,7 @@ export default function AppError({
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
           An unexpected error interrupted this page. You can retry the request or return to the
-          Willfort Labs home page.
+          Willfort home page.
         </p>
         {error.digest && (
           <p className="mt-4 font-mono text-xs text-[var(--ink-muted)]">

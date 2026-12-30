@@ -81,7 +81,7 @@ export default async function ResearchDetailPage({
         className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>All Research Publications</span>
+        <span>All Insights &amp; Stories</span>
       </Link>
 
       <header className="mt-6 border-b border-[var(--border-subtle)] pb-8">
@@ -108,7 +108,7 @@ export default async function ResearchDetailPage({
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]"
+                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--ink-secondary)]"
               >
                 {tag}
               </span>
@@ -133,11 +133,11 @@ export default async function ResearchDetailPage({
 
       {article.abstract && (
         <section
-          aria-label="Abstract"
+          aria-label="Summary"
           className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
         >
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Abstract
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+            Key Summary
           </p>
           <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--ink-primary)]">
             {article.abstract}
@@ -167,8 +167,8 @@ export default async function ResearchDetailPage({
           aria-label="References and citations"
           className="mt-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6"
         >
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-            References &amp; Citations
+          <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+            References &amp; Sources
           </h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-[var(--ink-secondary)]">
             {citations.map((citation) => {

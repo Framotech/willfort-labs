@@ -71,7 +71,7 @@ const emptyForm = () => ({
   published: false,
   featured: false,
   order: 0,
-  division: 'Willfort Labs',
+  division: 'Willfort',
   domain: 'AI & ML' as SolutionDomain,
   lifecycleStage: 'prototype' as LifecycleStage,
   partnerName: '',
@@ -205,7 +205,7 @@ export default function ProjectsManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this project from Willfort Labs?')) return;
+    if (!confirm('Delete this project from Willfort?')) return;
     setError(null);
     try {
       const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
@@ -255,7 +255,7 @@ export default function ProjectsManager() {
       published: project.published,
       featured: project.featured,
       order: project.order || 0,
-      division: project.division || 'Willfort Labs',
+      division: project.division || 'Willfort',
       domain: project.domain || 'AI & ML',
       lifecycleStage: project.lifecycleStage || 'prototype',
       partnerName: project.partnerName || '',

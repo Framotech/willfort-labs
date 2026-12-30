@@ -1,12 +1,12 @@
 /**
  * Centralized, strongly typed landing page data, navigation structure,
- * social defaults, and studio film chapter media mappings for Willfort Labs.
+ * social defaults, and brand showcase chapter media mappings for Willfort.
  *
  * Media mapping (`public/media/`):
  * - `/media/hero-showcase.mp4`: Hero centerpiece visual intro.
- * - `/media/lab-expo.mp4`: Studio reel Chapter 1 (`Lab Expo`, 0%–100%).
- * - `/media/about-lab.mp4`: Studio reel Chapter 2 (`Clinical Lab`, 0%–50%)
- *   and Chapter 3 (`Bedside Systems`, 50%–100%).
+ * - `/media/lab-expo.mp4`: Showcase reel Chapter 1 (`Willfort Showcase`, 0%–100%).
+ * - `/media/about-lab.mp4`: Showcase reel Chapter 2 (`Product Craft`, 0%–50%)
+ *   and Chapter 3 (`Built for People`, 50%–100%).
  */
 
 export type PaletteKey = 'cobalt' | 'indigo' | 'teal';
@@ -73,32 +73,32 @@ export interface EcosystemPartner {
 }
 
 export const STUDIO_BRAND: StudioBrand = {
-  name: 'Willfort Labs',
-  logoSrc: '/logo.png',
-  tagline: 'Clinical Intelligence, Research & Academy',
+  name: 'Willfort',
+  logoSrc: '/icon.png',
+  tagline: 'Helpful Technology, AI & Open Learning',
   defaultEmail: 'hello@willfortlabs.com',
   defaultGithubUrl: 'https://github.com/Framotech',
   defaultLinkedinUrl: 'https://www.linkedin.com/in/francisamoako',
 };
 
 export const NAV_LINKS: readonly NavItem[] = [
-  { label: 'Solutions', href: '/solutions' },
-  { label: 'Research', href: '/research' },
+  { label: 'Products', href: '/solutions' },
+  { label: 'Insights', href: '/research' },
   { label: 'Academy', href: '/academy' },
   { label: 'Partnerships', href: '/partnerships' },
-  { label: 'About', href: '/about' },
+  { label: 'Company', href: '/about' },
 ];
 
 export const FOOTER_NAVIGATION = {
   explore: [
-    { label: 'Solutions', href: '/solutions' },
-    { label: 'Academy', href: '/academy' },
+    { label: 'Products & Solutions', href: '/solutions' },
+    { label: 'Willfort Academy', href: '/academy' },
     { label: 'Partnerships', href: '/partnerships' },
   ] satisfies readonly NavItem[],
   research: [
-    { label: 'DeepMinds Research', href: '/research' },
-    { label: 'About Willfort Labs', href: '/about' },
-    { label: 'The Studio', href: '/#studio' },
+    { label: 'Stories & Insights', href: '/research' },
+    { label: 'About Willfort', href: '/about' },
+    { label: 'Inside Willfort', href: '/#studio' },
   ] satisfies readonly NavItem[],
   legal: [
     { label: 'Privacy Policy', href: '/privacy' },
@@ -107,47 +107,47 @@ export const FOOTER_NAVIGATION = {
 } as const;
 
 export const HERO_CONTENT = {
-  headlineLead: 'Applied intelligence for',
-  headlineAccent: 'clinical care, scientific discovery, and resilient organizations.',
+  headlineLead: 'Technology that makes',
+  headlineAccent: 'everyday life, work, and learning better.',
   subtitle:
-    'Bringing together clinical practice, health research, operational strategy, and thoughtful technology to build practical tools and world-class learning.',
-  primaryCta: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
+    'Willfort builds helpful digital products, practical artificial intelligence, and accessible learning programs for people, teams, and organizations everywhere.',
+  primaryCta: { label: 'Explore Products', href: '/solutions' } satisfies NavItem,
   secondaryCta: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
   videoSrc: '/media/hero-showcase.mp4',
 } as const;
 
 export const FOCUS_SECTION_META = {
-  eyebrow: 'Our Focus',
-  headline: 'Where clinical reality meets research and practical learning.',
+  eyebrow: 'What We Do',
+  headline: 'Helpful products, bold ideas, and open learning for everyone.',
   subheadline:
-    'Every breakthrough starts with a real problem—in a clinic, a lab, or a growing team. Explore how we turn insight into impact.',
+    'From everyday software and intelligent tools to modern organizations and student classrooms, we build technology designed around real people.',
 } as const;
 
 export const FOCUS_PORTALS: readonly FocusPortalItem[] = [
   {
     id: 'clinical',
-    title: 'Built for the bedside',
+    title: 'Helpful by design',
     description:
-      'Tools that help care teams spot risk early and focus on the person in front of them.',
-    kicker: 'Clinical Care',
+      'Simple, dependable products built to help individuals, businesses, and care teams accomplish more every day.',
+    kicker: 'Products & Platforms',
     href: '/solutions',
     stageClassName: 'bg-gradient-to-br from-blue-100 via-sky-50 to-white',
   },
   {
     id: 'research',
-    title: 'Grounded in evidence',
+    title: 'Shaping what comes next',
     description:
-      'Original studies and clear insights that turn raw observations into confident answers.',
-    kicker: 'Scientific Research',
+      'Fresh perspectives and practical breakthroughs in artificial intelligence, digital craft, and modern work.',
+    kicker: 'Insights & Innovation',
     href: '/research',
     stageClassName: 'bg-gradient-to-br from-indigo-100 via-violet-50 to-white',
   },
   {
     id: 'academy',
-    title: 'Made to be shared',
+    title: 'Grow with Willfort',
     description:
-      'Practical learning and thoughtful systems that help people work, grow, and solve problems faster.',
-    kicker: 'Open Academy',
+      'Free courses, structured programs, and a personal student canvas built to unlock skills and opportunity.',
+    kicker: 'Willfort Academy',
     href: '/academy',
     stageClassName: 'bg-gradient-to-br from-teal-100 via-cyan-50 to-white',
   },
@@ -184,129 +184,129 @@ export const PALETTE_STYLES: Record<
 };
 
 export const EXPLORE_SECTION_META = {
-  eyebrow: 'EXPLORE',
-  action: { label: 'View all solutions', href: '/solutions' } satisfies NavItem,
+  eyebrow: 'FEATURED PRODUCTS',
+  action: { label: 'View all products', href: '/solutions' } satisfies NavItem,
 } as const;
 
 export const STUDIO_SPOTLIGHT_SLIDES: readonly SpotlightSlide[] = [
   {
-    id: 'studio-clinical-decision',
-    badge: 'In Active Development',
-    title: 'Clinical Decision Support',
+    id: 'willfort-ai-assist',
+    badge: 'Artificial Intelligence',
+    title: 'Intelligent Decision & Workflow Tools',
     description:
-      'Thoughtful consultation tools that surface relevant context and timely health insights so care teams can decide with confidence.',
-    ctaLabel: 'Explore solutions',
+      'Thoughtful AI assistants that organize complex information and surface clear next steps so teams move with confidence.',
+    ctaLabel: 'Explore products',
     href: '/solutions',
     palette: 'cobalt',
   },
   {
-    id: 'studio-operations',
-    badge: 'Studio Pipeline',
-    title: 'Operations & Care Systems',
+    id: 'willfort-business-suite',
+    badge: 'For Organizations',
+    title: 'Modern Business & Operations Platforms',
     description:
-      'Calm, dependable software crafted with frontline teams to remove daily bottlenecks and keep workflows moving.',
+      'Calm, dependable workspaces crafted with growing teams to simplify daily operations, logistics, and collaboration.',
     ctaLabel: 'Partner with us',
     href: '/partnerships',
     palette: 'indigo',
   },
   {
-    id: 'studio-clinical-intelligence',
-    badge: 'Clinical Intelligence',
-    title: 'Clinical Risk Insights',
+    id: 'willfort-academy-canvas',
+    badge: 'Education',
+    title: 'Willfort Academy & Student Canvas',
     description:
-      'Clear predictive models and early warning indicators designed to support confident care at every stage.',
-    ctaLabel: 'View research',
-    href: '/research',
+      'An all-in-one institutional learning experience combining free courses, recorded lectures, assignments, and verified certificates.',
+    ctaLabel: 'Explore Academy',
+    href: '/academy',
     palette: 'teal',
   },
 ];
 
 export const DEEPMINDS_SECTION_META = {
-  heading: 'DeepMinds',
-  action: { label: 'Read all research', href: '/research' } satisfies NavItem,
+  heading: 'Stories & Insights',
+  action: { label: 'Read all stories', href: '/research' } satisfies NavItem,
 } as const;
 
 export const STUDIO_RESEARCH_NOTES: readonly ResearchArticle[] = [
   {
-    id: 'note-early-clinical-signal',
-    title: 'Early Clinical Signal Detection',
-    category: 'Clinical Care',
+    id: 'note-helpful-ai-teams',
+    title: 'How Practical AI Helps Everyday Teams Focus',
+    category: 'Artificial Intelligence',
     readMinutes: 4,
     excerpt:
-      'How structured intake context and lightweight risk indicators help clinicians catch subtle changes before they escalate at the bedside.',
-    href: '/blog',
+      'Why the best intelligent tools stay quiet in the background — organizing information and surfacing timely context without adding noise.',
+    href: '/research',
     palette: 'cobalt',
   },
   {
-    id: 'note-calm-triage-workflows',
-    title: 'Designing Calm Triage Workflows',
-    category: 'Practice',
-    readMinutes: 6,
-    excerpt:
-      'Reducing alert fatigue and cognitive load during high-volume consultations through clearer visual hierarchy.',
-    href: '/blog',
-    palette: 'cobalt',
-  },
-  {
-    id: 'note-bridging-local-data',
-    title: 'Bridging Local Data & Care Decisions',
-    category: 'Research',
+    id: 'note-calm-product-design',
+    title: 'Designing Calm Digital Experiences',
+    category: 'Product Design',
     readMinutes: 5,
     excerpt:
-      'Turning fragmented regional health observations into timely, dependable context for everyday clinical teams.',
-    href: '/blog',
+      'How clarity, thoughtful hierarchy, and human-centered simplicity turn complex work into effortless daily momentum.',
+    href: '/research',
     palette: 'indigo',
   },
   {
-    id: 'note-measuring-bedside',
-    title: 'Measuring What Matters at the Bedside',
-    category: 'Methodology',
+    id: 'note-connected-operations',
+    title: 'Building Reliable Tools for Growing Organizations',
+    category: 'Business & Operations',
     readMinutes: 5,
     excerpt:
-      'Why real-world usability, response time, and clinician trust belong alongside model accuracy in every study.',
-    href: '/blog',
+      'Turning scattered data and disconnected workflows into unified, dependable visibility for modern companies.',
+    href: '/research',
     palette: 'teal',
   },
   {
-    id: 'note-context-over-complexity',
-    title: 'Context Over Complexity in Care Tools',
-    category: 'Clinical Design',
+    id: 'note-health-everyday-care',
+    title: 'Bringing Clarity to Modern Healthcare Teams',
+    category: 'Health & Impact',
     readMinutes: 4,
     excerpt:
-      'Why surfacing the right patient question at the right moment beats dense dashboards in busy clinics.',
-    href: '/blog',
+      'Lessons from designing supportive tools that help busy care professionals spend more time with the people who matter most.',
+    href: '/research',
     palette: 'cobalt',
   },
   {
     id: 'note-open-learning-builders',
-    title: 'Open Learning for Emerging Builders',
-    category: 'Academy',
+    title: 'Making Quality Learning Accessible to Everyone',
+    category: 'Education',
     readMinutes: 5,
     excerpt:
-      'Lessons from turning everyday engineering habits into clear, approachable study paths for growing teams.',
-    href: '/blog',
+      'How free open courses and structured institutional learning paths open doors for students and professionals worldwide.',
+    href: '/research',
     palette: 'indigo',
+  },
+  {
+    id: 'note-trust-and-privacy',
+    title: 'Privacy and Trust as Everyday Product Defaults',
+    category: 'Company',
+    readMinutes: 4,
+    excerpt:
+      'Why respecting people’s data, clarity, and control is the foundation of every product we build at Willfort.',
+    href: '/research',
+    palette: 'teal',
   },
 ];
 
 export const STUDIO_CHAPTERS: readonly StudioChapter[] = [
   {
     id: 'expo',
-    label: 'Lab Expo',
+    label: 'Willfort Showcase',
     src: '/media/lab-expo.mp4',
     startFraction: 0,
     endFraction: 1,
   },
   {
     id: 'clinical',
-    label: 'Clinical Lab',
+    label: 'Product Craft',
     src: '/media/about-lab.mp4',
     startFraction: 0,
     endFraction: 0.5,
   },
   {
     id: 'bedside',
-    label: 'Bedside Systems',
+    label: 'Built for People',
     src: '/media/about-lab.mp4',
     startFraction: 0.5,
     endFraction: 1,
@@ -314,39 +314,39 @@ export const STUDIO_CHAPTERS: readonly StudioChapter[] = [
 ];
 
 export const ECOSYSTEM_META = {
-  heading: 'Ecosystem & Domains',
+  heading: 'Built For Everyone',
 } as const;
 
 export const ECOSYSTEM_PARTNERS: readonly EcosystemPartner[] = [
   {
-    id: 'clinical-care-teams',
-    label: 'Clinical Care Teams',
-    detail: 'Bedside decision support',
+    id: 'people-and-creators',
+    label: 'People & Creators',
+    detail: 'Everyday helpful tools',
     icon: 'clinical',
   },
   {
-    id: 'public-health-networks',
-    label: 'Public Health Networks',
-    detail: 'Population signal tracking',
-    icon: 'publicHealth',
-  },
-  {
-    id: 'enterprise-operations',
-    label: 'Enterprise Operations',
-    detail: 'Resilient daily workflows',
+    id: 'growing-businesses',
+    label: 'Growing Businesses',
+    detail: 'Smart daily operations',
     icon: 'enterprise',
   },
   {
-    id: 'applied-research-labs',
-    label: 'Applied Research Labs',
-    detail: 'Evidence-led discovery',
+    id: 'health-and-communities',
+    label: 'Health & Public Impact',
+    detail: 'Trusted care & community tools',
+    icon: 'publicHealth',
+  },
+  {
+    id: 'universities-and-learners',
+    label: 'Schools & Learners',
+    detail: 'Open courses & Canvas LMS',
     icon: 'research',
   },
 ];
 
 export const COLLABORATE_CTA = {
-  eyebrow: 'PARTNERSHIPS',
-  headline: 'Building a clinical, research, or enterprise initiative that demands lasting quality?',
+  eyebrow: 'WORK WITH WILLFORT',
+  headline: 'Ready to build something helpful, ambitious, and built to last?',
   primaryAction: { label: 'Partner With Us', href: '/partnerships' } satisfies NavItem,
-  secondaryAction: { label: 'Explore Solutions', href: '/solutions' } satisfies NavItem,
+  secondaryAction: { label: 'Explore Products', href: '/solutions' } satisfies NavItem,
 } as const;

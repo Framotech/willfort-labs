@@ -7,8 +7,8 @@ import { normalizeLinkedinUrl } from '@/lib/social';
 import SiteConfig from '@/models/SiteConfig';
 
 const DEFAULT_PUBLIC_CONFIG = {
-  name: 'Willfort Labs',
-  title: 'Applied Research & Systems Engineering',
+  name: 'Willfort',
+  title: 'Helpful Technology, AI & Open Learning',
   bio: '',
   email: '',
   location: 'Accra, Ghana',

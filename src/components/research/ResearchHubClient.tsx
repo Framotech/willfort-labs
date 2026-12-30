@@ -49,14 +49,14 @@ export default function ResearchHubClient({
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-20 sm:px-6">
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-          Willfort DeepMinds · Applied Research
+          Willfort · Insights &amp; Innovation
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-          Research Papers, Clinical Briefs &amp; Field Studies
+          Stories, Perspectives &amp; Research
         </h1>
         <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Evidence-led explorations across clinical care, health data science, operations, and
-          practical innovation.
+          Ideas and lessons from our teams working across AI, product design, growing businesses,
+          education, and public impact.
         </p>
       </header>
 
@@ -74,7 +74,7 @@ export default function ResearchHubClient({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search papers, topics, or domains..."
+              placeholder="Search stories, topics, or industries..."
               aria-label="Search research publications"
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
@@ -90,7 +90,7 @@ export default function ResearchHubClient({
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
-              All Publications
+              All Stories
             </button>
             {RESEARCH_TYPES.map((type) => (
               <button
@@ -141,11 +141,11 @@ export default function ResearchHubClient({
                   />
                 ) : (
                   <div className="flex h-full flex-col justify-between p-8">
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
+                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)]">
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      Featured Publication
+                      Featured Story
                     </span>
-                    <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                       {lead.domain}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ export default function ResearchHubClient({
                     {lead.tags.slice(0, 4).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]"
+                        className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]"
                       >
                         {tag}
                       </span>
@@ -250,7 +250,7 @@ export default function ResearchHubClient({
                   </div>
 
                   <div className="mt-6 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 text-xs">
-                    <span className="font-mono text-[var(--ink-muted)]">{pub.domain}</span>
+                    <span className="font-medium text-[var(--ink-muted)]">{pub.domain}</span>
                     {pub.hasSlugPage ? (
                       <Link
                         href={`/research/${pub.slug}`}
@@ -260,7 +260,7 @@ export default function ResearchHubClient({
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     ) : (
-                      <span className="font-mono text-[var(--ink-muted)]">Studio Brief</span>
+                      <span className="font-medium text-[var(--ink-muted)]">Willfort Insight</span>
                     )}
                   </div>
                 </article>

@@ -15,7 +15,7 @@ export default function AdminHeader({
       <div className="min-w-0">
         <div className="mb-0.5 flex items-center gap-2 text-[11px] font-semibold tracking-wide text-[var(--accent)]">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span>DevOS Pro · Willfort Labs</span>
+          <span>DevOS Pro · Willfort</span>
         </div>
         <h1 className="truncate text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
           {title}

@@ -110,14 +110,14 @@ export default function AdminSidebar({ role = 'founder_admin' }: { role?: AppRol
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
         <Link href="/admin/dashboard" className="flex items-center gap-3 no-underline">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] font-mono text-xs font-bold tracking-tight text-white shadow-xs">
-            WL
+            W
           </div>
           <div>
             <div className="font-mono text-sm font-bold tracking-tight text-[var(--ink-primary)]">
               DevOS <span className="text-[var(--accent)]">Pro</span>
             </div>
             <div className="font-mono text-[10px] tracking-[0.14em] text-[var(--ink-muted)] uppercase">
-              Willfort Labs OS
+              Willfort OS
             </div>
           </div>
         </Link>
@@ -183,7 +183,7 @@ export default function AdminSidebar({ role = 'founder_admin' }: { role?: AppRol
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink-muted)] no-underline transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              Willfort Labs Public
+              Willfort Public
             </Link>
             <Link
               href="/academy/portal"

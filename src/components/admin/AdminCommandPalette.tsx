@@ -151,7 +151,7 @@ const COMMAND_TARGETS: readonly CommandTarget[] = [
     label: 'Public Website',
     section: 'Surfaces',
     href: '/',
-    keywords: 'willfort labs homepage public front',
+    keywords: 'willfort homepage public front',
     Icon: ExternalLink,
   },
 ];

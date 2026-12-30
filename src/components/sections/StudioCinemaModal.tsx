@@ -310,7 +310,7 @@ export default function StudioCinemaModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Willfort Labs Studio Film"
+      aria-label="Willfort Showcase Film"
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-8 print:hidden"
     >

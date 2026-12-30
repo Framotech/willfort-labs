@@ -325,7 +325,7 @@ export default function BlogManager() {
                 <textarea
                   className={`${INPUT_CLASS} min-h-[76px] resize-y font-mono text-xs`}
                   value={form.citations}
-                  placeholder="Amoako, F. (2026). Distributed Clinical Inference. Willfort Labs."
+                  placeholder="Amoako, F. (2026). Designing Helpful AI Products. Willfort."
                   onChange={(e) => setForm({ ...form, citations: e.target.value })}
                 />
               </div>

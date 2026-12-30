@@ -14,7 +14,7 @@ export default async function AdminTeamPage() {
     <div>
       <AdminHeader
         title="Team & RBAC Roster"
-        subtitle="Manage Willfort Labs researchers, engineers, instructors, Clerk roles, and public /about leadership visibility."
+        subtitle="Manage Willfort team members, instructors, Clerk roles, and public /about leadership visibility."
       />
       <TeamManager />
     </div>

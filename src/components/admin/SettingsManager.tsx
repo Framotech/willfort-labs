@@ -30,8 +30,8 @@ type SocialKey = 'github' | 'twitter' | 'linkedin' | 'youtube' | 'website';
 type FeatureKey = 'showBlog' | 'showVideos' | 'showCourses' | 'showHireMe';
 
 const defaultForm: SiteConfigForm = {
-  name: 'Willfort Labs',
-  title: 'Applied Technology & Scientific Research Firm',
+  name: 'Willfort',
+  title: 'Helpful Technology, AI & Open Learning',
   bio: '',
   email: '',
   location: 'Accra, Ghana',
